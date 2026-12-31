@@ -101,6 +101,9 @@ nav button[aria-current] { color: var(--accent); border-top-color: var(--accent)
 .feedback { margin-top: 16px; scroll-margin: 12px 0 calc(var(--nav-h) + env(safe-area-inset-bottom) + 10px); }
 .verdict { font-size: 1.2rem; font-weight: 700; margin-bottom: 8px; }
 .verdict.ok { color: var(--good); } .verdict.ng { color: var(--bad); }
+.feedback h3 { font-size: .8rem; color: var(--accent); margin: 14px 0 2px; }
+.wrong { margin: 0 0 12px; padding-left: 1.2em; }
+.wrong li { margin-bottom: 4px; }
 .feedback .panel > :last-child { margin-bottom: 0; }
 .next { position: sticky; bottom: calc(var(--nav-h) + env(safe-area-inset-bottom) + 10px); width: 100%; margin-top: 14px; box-shadow: 0 0 0 8px var(--bg); }
 
@@ -171,1011 +174,1314 @@ textarea { flex-basis: 100%; width: 100%; min-height: 84px; padding: 10px; font:
     question    … 問題文。空所は ___ （アンダーバー3つ）
     choices     … 選択肢4つ（表示順は毎回シャッフルされる）
     answer      … 正解。choices の中の1つと同じつづりで書く
-    explanation … 解説
+    explanation … 正解の理由
+    clue        … 文中の手がかり（省略可）
+    wrong       … ほかの3つがダメな理由 { "選択肢": "理由" }（省略可）
+    collocation … 覚えたい組み合わせ（省略可）
     translation … 問題文の日本語訳
   注意：最後の問題の } の後ろにはカンマを付けない。文中で " を使うときは \" と書く。
 ================================================================= -->
 <script type="application/json" id="question-data">
 [
   {
-    "id": "q001",
+    "id": "r001",
     "category": "品詞",
     "level": 600,
-    "question": "The new manager gave a very ___ presentation at the monthly meeting.",
-    "choices": ["impressive", "impress", "impressively", "impression"],
-    "answer": "impressive",
-    "explanation": "空所は very に修飾され、名詞 presentation を説明する位置です。名詞を修飾するのは形容詞なので impressive（印象的な）が正解。",
-    "translation": "新しい部長は月例会議でとても印象的なプレゼンをしました。"
+    "question": "All staff members are asked to handle customer records ___.",
+    "choices": ["confidentially","confidential","confidence","confident"],
+    "answer": "confidentially",
+    "explanation": "動詞 handle の様子を説明するので副詞が必要です。",
+    "clue": "handle customer records という「動詞＋目的語」がそろった後ろの空所。",
+    "wrong": {"confidential":"形容詞で、動詞を修飾できません。","confidence":"名詞で、目的語の後ろに余分な名詞は置けません。","confident":"形容詞「自信がある」で、品詞も意味も合いません。"},
+    "collocation": "handle A confidentially（Aを内密に扱う）",
+    "translation": "全職員は顧客記録を内密に扱うよう求められています。"
   },
   {
-    "id": "q002",
+    "id": "r002",
     "category": "品詞",
     "level": 600,
-    "question": "Please read the instructions ___ before installing the printer.",
-    "choices": ["carefully", "careful", "care", "caring"],
-    "answer": "carefully",
-    "explanation": "動詞 read を「どのように読むか」と説明するのは副詞です。副詞は -ly で終わることが多く、carefully（注意深く）が正解。",
-    "translation": "プリンターを設置する前に、説明書を注意深く読んでください。"
+    "question": "The revised floor plan allows for a more ___ use of office space.",
+    "choices": ["efficient","efficiently","efficiency","efficiencies"],
+    "answer": "efficient",
+    "explanation": "冠詞 a と名詞 use の間で use を修飾するのは形容詞です。",
+    "clue": "a more ___ use という「冠詞＋比較級＋空所＋名詞」の並び。",
+    "wrong": {"efficiently":"副詞は名詞 use を修飾できません。","efficiency":"名詞で、ここは修飾語の位置です。","efficiencies":"名詞の複数形で、修飾語になれません。"},
+    "collocation": "make efficient use of（〜を効率よく使う）",
+    "translation": "改訂した間取り図により、事務所の空間をより効率的に使えます。"
   },
   {
-    "id": "q003",
-    "category": "品詞",
-    "level": 600,
-    "question": "The company's ___ to open a branch in Osaka surprised many employees.",
-    "choices": ["decision", "decide", "decisive", "decidedly"],
-    "answer": "decision",
-    "explanation": "所有格 company's の後ろで、文の主語になる名詞が必要です。decision to do で「〜するという決定」。",
-    "translation": "大阪に支店を開くという会社の決定は、多くの社員を驚かせました。"
-  },
-  {
-    "id": "q004",
-    "category": "品詞",
-    "level": 600,
-    "question": "All visitors must show ___ at the front desk.",
-    "choices": ["identification", "identify", "identifiable", "identified"],
-    "answer": "identification",
-    "explanation": "動詞 show の目的語になる名詞が必要です。identification は「身分証明書」という意味でよく出ます。",
-    "translation": "来訪者は全員、受付で身分証明書を提示しなければなりません。"
-  },
-  {
-    "id": "q005",
-    "category": "品詞",
-    "level": 600,
-    "question": "Sales have increased ___ since the new advertisement was released.",
-    "choices": ["steadily", "steady", "steadiness", "steadied"],
-    "answer": "steadily",
-    "explanation": "動詞 have increased（増加した）を修飾する副詞が必要です。steadily は「着実に」。",
-    "translation": "新しい広告が公開されて以来、売上は着実に伸びています。"
-  },
-  {
-    "id": "q006",
+    "id": "r003",
     "category": "品詞",
     "level": 730,
-    "question": "The technician's quick ___ to the power failure prevented further damage.",
-    "choices": ["response", "respond", "responsive", "responsively"],
-    "answer": "response",
-    "explanation": "形容詞 quick の後ろで主語の中心になる名詞が必要です。response to 〜 で「〜への対応」。",
-    "translation": "停電に対する技術者の迅速な対応が、さらなる被害を防ぎました。"
+    "question": "The auditors praised the accounting team for the ___ of its records.",
+    "choices": ["thoroughness","thorough","thoroughly","through"],
+    "answer": "thoroughness",
+    "explanation": "冠詞 the と前置詞 of の間には名詞が入ります。",
+    "clue": "the ___ of という形。",
+    "wrong": {"thorough":"形容詞で、冠詞と of の間の主役になれません。","thoroughly":"副詞です。","through":"前置詞で、つづりが似ているだけです。"},
+    "collocation": "praise A for B（BのことでAを称賛する）",
+    "translation": "監査担当者は、経理チームの記録の綿密さを称賛しました。"
   },
   {
-    "id": "q007",
+    "id": "r004",
     "category": "品詞",
     "level": 730,
-    "question": "The revised schedule will allow us to use the meeting rooms more ___.",
-    "choices": ["efficiently", "efficient", "efficiency", "efficiencies"],
-    "answer": "efficiently",
-    "explanation": "動詞 use を修飾する副詞が必要です。more efficiently で「より効率的に」。目的語 the meeting rooms はすでにあるので名詞は入りません。",
-    "translation": "改訂された予定表により、会議室をより効率的に使えるようになります。"
+    "question": "Ms. Ito's ___ written report convinced the board to approve the funding.",
+    "choices": ["persuasively","persuasive","persuasion","persuade"],
+    "answer": "persuasively",
+    "explanation": "過去分詞 written を修飾するのは副詞です。",
+    "clue": "直後が名詞ではなく written（書かれた）。",
+    "wrong": {"persuasive":"形容詞は名詞を修飾しますが、ここで修飾するのは written です。","persuasion":"名詞は分詞を修飾できません。","persuade":"動詞の原形はこの位置に置けません。"},
+    "collocation": "persuasively written（説得力のある書き方の）",
+    "translation": "Itoさんの説得力ある報告書により、役員会は資金を承認しました。"
   },
   {
-    "id": "q008",
+    "id": "r005",
     "category": "品詞",
     "level": 730,
-    "question": "The hotel is ___ located within walking distance of the convention center.",
-    "choices": ["conveniently", "convenient", "convenience", "conveniences"],
-    "answer": "conveniently",
-    "explanation": "is located の間に入り、located を修飾するのは副詞です。conveniently located（便利な場所にある）は頻出の組み合わせ。",
-    "translation": "そのホテルは会議場から徒歩圏内の便利な場所にあります。"
+    "question": "Visitors may find the new online booking system somewhat ___ at first.",
+    "choices": ["confusing","confused","confusion","confusingly"],
+    "answer": "confusing",
+    "explanation": "find A 形容詞で「Aが〜だと感じる」。システムは人を混乱させる側なので -ing 形です。",
+    "clue": "find the system ___ の形で、目的語が「物」。",
+    "wrong": {"confused":"confused は「（人が）混乱している」で、システムには使えません。","confusion":"名詞だと system = confusion となり不自然で、somewhat とも合いません。","confusingly":"副詞は目的語の状態を説明する補語になれません。"},
+    "collocation": "find A confusing（Aを分かりにくいと感じる）",
+    "translation": "来訪者は最初、新しい予約システムを少し分かりにくいと感じるかもしれません。"
   },
   {
-    "id": "q009",
+    "id": "r006",
     "category": "品詞",
     "level": 730,
-    "question": "Employees are encouraged to offer ___ suggestions during the weekly review.",
-    "choices": ["constructive", "construct", "constructively", "constructs"],
-    "answer": "constructive",
-    "explanation": "名詞 suggestions を修飾する形容詞が必要です。constructive は「建設的な」。",
-    "translation": "社員は週次の振り返りで建設的な提案をするよう奨励されています。"
+    "question": "The committee will give careful ___ to every proposal received before May 1.",
+    "choices": ["consideration","considerate","considerable","considering"],
+    "answer": "consideration",
+    "explanation": "give の目的語になる名詞が必要です。",
+    "clue": "形容詞 careful の直後で、後ろに to がある。",
+    "wrong": {"considerate":"形容詞「思いやりがある」です。","considerable":"形容詞「かなりの」です。","considering":"前置詞・分詞で「〜を考慮すると」。careful の後ろの名詞になりません。"},
+    "collocation": "give careful consideration to（〜を慎重に検討する）",
+    "translation": "委員会は5月1日までに届いた全提案を慎重に検討します。"
   },
   {
-    "id": "q010",
+    "id": "r007",
     "category": "品詞",
     "level": 730,
-    "question": "After months of negotiation, the two firms finally reached an ___.",
-    "choices": ["agreement", "agree", "agreeable", "agreeably"],
-    "answer": "agreement",
-    "explanation": "冠詞 an の後ろで文が終わっているので名詞が必要です。reach an agreement で「合意に達する」。",
-    "translation": "数か月の交渉の末、両社はついに合意に達しました。"
+    "question": "The two consultants have ___ different views on how the merger should proceed.",
+    "choices": ["markedly","marked","marking","mark"],
+    "answer": "markedly",
+    "explanation": "形容詞 different を修飾するのは副詞です。",
+    "clue": "空所の直後が「形容詞 different ＋ 名詞 views」。",
+    "wrong": {"marked":"形容詞「著しい」。a marked difference のように名詞を修飾します。","marking":"分詞・名詞で different を修飾できません。","mark":"動詞・名詞で修飾語になれません。"},
+    "collocation": "markedly different（著しく異なる）",
+    "translation": "2人のコンサルタントは、合併の進め方について著しく異なる意見です。"
   },
   {
-    "id": "q011",
+    "id": "r008",
     "category": "品詞",
     "level": 730,
-    "question": "Demand for electric delivery vans is expected to grow ___ next year.",
-    "choices": ["considerably", "considerable", "consider", "consideration"],
-    "answer": "considerably",
-    "explanation": "自動詞 grow（増える）を修飾する副詞が必要です。considerably は「かなり」で、増減を表す動詞とよく使われます。",
-    "translation": "電気配送車の需要は来年かなり伸びると見込まれています。"
+    "question": "Only orders placed before noon are ___ for same-day dispatch.",
+    "choices": ["eligible","eligibility","eligibly","elective"],
+    "answer": "eligible",
+    "explanation": "be の後ろで for とつながる形容詞が必要です。",
+    "clue": "are ___ for という形。",
+    "wrong": {"eligibility":"名詞で、orders = 資格 とは言えません。","eligibly":"副詞は be の補語になれません。","elective":"「選択制の」という別の形容詞です。"},
+    "collocation": "be eligible for（〜の対象となる）",
+    "translation": "正午前の注文のみが当日発送の対象です。"
   },
   {
-    "id": "q012",
+    "id": "r009",
     "category": "品詞",
     "level": 730,
-    "question": "The software update makes the application far more ___ than the previous version.",
-    "choices": ["reliable", "reliably", "rely", "reliability"],
-    "answer": "reliable",
-    "explanation": "make + 目的語 + 形容詞で「〜を…にする」。目的語 the application の状態を説明する形容詞 reliable（信頼できる）が正解。",
-    "translation": "そのソフトウェア更新により、アプリは前のバージョンよりはるかに信頼できるものになります。"
+    "question": "The firm's ___ on a single supplier left it vulnerable to delays.",
+    "choices": ["reliance","reliant","reliable","reliability"],
+    "answer": "reliance",
+    "explanation": "所有格の後ろで on とつながる名詞は reliance（依存）です。",
+    "clue": "The firm's ___ on の形。",
+    "wrong": {"reliant":"形容詞「依存している」。be reliant on なら使えます。","reliable":"形容詞「信頼できる」で、名詞の位置に置けません。","reliability":"名詞ですが「信頼性」の意味で、on と結び付きません。"},
+    "collocation": "reliance on（〜への依存）",
+    "translation": "その会社は1社の仕入先に依存していたため、遅延に弱い状態でした。"
   },
   {
-    "id": "q013",
-    "category": "品詞",
-    "level": 600,
-    "question": "The museum offers ___ admission to children under six.",
-    "choices": ["free", "freely", "freedom", "freed"],
-    "answer": "free",
-    "explanation": "名詞 admission（入場）を修飾する形容詞が必要です。free admission で「入場無料」。",
-    "translation": "その美術館は6歳未満の子どもの入場を無料にしています。"
-  },
-  {
-    "id": "q014",
-    "category": "品詞",
-    "level": 730,
-    "question": "The architect submitted a ___ plan for the renovation of the lobby.",
-    "choices": ["detailed", "detail", "details", "detailing"],
-    "answer": "detailed",
-    "explanation": "冠詞 a と名詞 plan の間なので形容詞が入ります。detailed は「詳細な」という意味の形容詞。",
-    "translation": "建築家はロビー改装の詳細な計画書を提出しました。"
-  },
-  {
-    "id": "q015",
+    "id": "r010",
     "category": "品詞",
     "level": 860,
-    "question": "The committee was ___ in its support for the merger, with no member voting against it.",
-    "choices": ["unanimous", "unanimously", "unanimity", "unanimities"],
-    "answer": "unanimous",
-    "explanation": "be動詞 was の後ろで主語の状態を説明する形容詞が必要です。unanimous は「全員一致の」。後半の「反対者なし」もヒントです。",
-    "translation": "委員会は全会一致で合併を支持し、反対票を投じた委員はいませんでした。"
+    "question": "Sales figures for the third quarter were ___ low because of the port strike.",
+    "choices": ["uncharacteristically","uncharacteristic","characteristic","characterize"],
+    "answer": "uncharacteristically",
+    "explanation": "形容詞 low を修飾する副詞が必要です。",
+    "clue": "were ___ low のように、補語の形容詞がすでにある。",
+    "wrong": {"uncharacteristic":"形容詞で low を修飾できません。","characteristic":"形容詞「特有の」です。","characterize":"動詞です。"},
+    "collocation": "uncharacteristically low（いつになく低い）",
+    "translation": "港湾ストのため、第3四半期の売上はいつになく低調でした。"
   },
   {
-    "id": "q016",
+    "id": "r011",
     "category": "品詞",
-    "level": 860,
-    "question": "The board praised Mr. Cole for handling the merger with remarkable ___.",
-    "choices": ["discretion", "discreet", "discreetly", "discretionary"],
-    "answer": "discretion",
-    "explanation": "形容詞 remarkable の後ろで、前置詞 with の目的語になる名詞が必要です。discretion は「慎重さ、分別」。",
-    "translation": "取締役会は、Cole氏が合併を非常に慎重に進めたことを称賛しました。"
+    "level": 600,
+    "question": "Please make the guest list ___ to the caterer by Friday.",
+    "choices": ["available","availably","availability","avail"],
+    "answer": "available",
+    "explanation": "make A 形容詞で「Aを〜の状態にする」。make A available to B は「AをBに提供する」。",
+    "clue": "make ＋ 目的語 the guest list ＋ 空所 ＋ to。",
+    "wrong": {"availably":"副詞は目的語の補語になれません。","availability":"名詞だと list = availability となり不自然です。","avail":"動詞・名詞で補語になれません。"},
+    "collocation": "make A available to B",
+    "translation": "金曜日までに招待客リストをケータリング業者に渡してください。"
   },
   {
-    "id": "q017",
+    "id": "r012",
     "category": "品詞",
-    "level": 860,
-    "question": "Because the two proposals were ___ different, the directors needed more time to compare them.",
-    "choices": ["substantially", "substantial", "substance", "substantiate"],
-    "answer": "substantially",
-    "explanation": "形容詞 different を修飾するのは副詞です。substantially は「大幅に、実質的に」。",
-    "translation": "2つの提案は大きく異なっていたため、役員たちには比較する時間がさらに必要でした。"
+    "level": 600,
+    "question": "We received many ___ about the new menu from regular customers.",
+    "choices": ["compliments","complimentary","complimenting","complimented"],
+    "answer": "compliments",
+    "explanation": "many の後ろで received の目的語になる名詞の複数形が必要です。",
+    "clue": "many ＋ 空所。",
+    "wrong": {"complimentary":"形容詞「無料の、称賛の」です。","complimenting":"分詞・動名詞で、many で数えられません。","complimented":"動詞の過去形です。"},
+    "collocation": "receive compliments about（〜をほめられる）",
+    "translation": "常連客から新メニューについて多くのおほめの言葉をいただきました。"
   },
   {
-    "id": "q018",
+    "id": "r013",
     "category": "品詞",
-    "level": 860,
-    "question": "Applicants for the post must be highly ___ in both Spanish and English.",
-    "choices": ["proficient", "proficiency", "proficiently", "proficiencies"],
-    "answer": "proficient",
-    "explanation": "be の後ろで、副詞 highly に修飾される形容詞が必要です。be proficient in 〜 で「〜に堪能である」。",
-    "translation": "その職の応募者は、スペイン語と英語の両方に非常に堪能でなければなりません。"
+    "level": 730,
+    "question": "The warranty does not cover damage resulting from ___ use of the device.",
+    "choices": ["improper","improperly","impropriety","properness"],
+    "answer": "improper",
+    "explanation": "名詞 use を修飾する形容詞が必要です。",
+    "clue": "from ___ use of の並び。",
+    "wrong": {"improperly":"副詞は名詞を修飾できません。","impropriety":"名詞「不適切な行為」で、修飾語になれません。","properness":"名詞「適切さ」です。"},
+    "collocation": "damage resulting from improper use（誤使用による損傷）",
+    "translation": "保証は機器の誤った使用による損傷を対象としません。"
   },
   {
-    "id": "q019",
+    "id": "r014",
     "category": "品詞",
-    "level": 860,
-    "question": "The ___ of the old warehouse into an office complex will take about eight months.",
-    "choices": ["conversion", "convert", "converted", "convertible"],
-    "answer": "conversion",
-    "explanation": "冠詞 The と前置詞 of にはさまれた位置には名詞が入ります。conversion of A into B で「AをBに転換すること」。",
-    "translation": "古い倉庫をオフィスビルに改装するには約8か月かかります。"
+    "level": 600,
+    "question": "The hotel's occupancy rate has risen ___ since the renovation.",
+    "choices": ["noticeably","noticeable","notice","noticing"],
+    "answer": "noticeably",
+    "explanation": "自動詞 has risen を修飾するのは副詞です。",
+    "clue": "rise は目的語を取らない動詞。",
+    "wrong": {"noticeable":"形容詞で動詞を修飾できません。","notice":"名詞・動詞で、rise の目的語にはなれません。","noticing":"分詞で、ここに置くと文が成り立ちません。"},
+    "collocation": "rise noticeably（目に見えて上がる）",
+    "translation": "改装以降、ホテルの稼働率は目に見えて上がりました。"
   },
   {
-    "id": "q020",
+    "id": "r015",
+    "category": "品詞",
+    "level": 730,
+    "question": "Mr. Diaz is the most ___ of the three candidates for the finance position.",
+    "choices": ["knowledgeable","knowledge","knowingly","known"],
+    "answer": "knowledgeable",
+    "explanation": "the most の後ろで人の性質を表す形容詞です。",
+    "clue": "the most ___ of the three candidates。",
+    "wrong": {"knowledge":"名詞で、人を表せません。","knowingly":"副詞「故意に」です。","known":"「知られている」で、財務職の評価として不自然な上、ふつう best known とします。"},
+    "collocation": "be knowledgeable about（〜に詳しい）",
+    "translation": "Diazさんは財務職の候補者3人の中で最も知識があります。"
+  },
+  {
+    "id": "r016",
+    "category": "品詞",
+    "level": 600,
+    "question": "The ___ of the new branch will be celebrated with a small reception.",
+    "choices": ["opening","open","openly","opened"],
+    "answer": "opening",
+    "explanation": "The と of の間に入る名詞です。",
+    "clue": "The ___ of の形。",
+    "wrong": {"open":"形容詞・動詞で、この位置の名詞になりません。","openly":"副詞です。","opened":"動詞の過去形・過去分詞です。"},
+    "collocation": "the opening of a branch（支店の開設）",
+    "translation": "新支店の開設は、小さな歓迎会で祝われます。"
+  },
+  {
+    "id": "r017",
     "category": "時制",
     "level": 600,
-    "question": "Ms. Tanaka ___ the sales report yesterday afternoon.",
-    "choices": ["submitted", "submits", "will submit", "has submitted"],
-    "answer": "submitted",
-    "explanation": "yesterday afternoon という過去の一時点を示す語があるので過去形です。現在完了は yesterday のような語と一緒に使えません。",
-    "translation": "Tanakaさんは昨日の午後、売上報告書を提出しました。"
+    "question": "Our technician ___ the server twice since Monday.",
+    "choices": ["has restarted","restarted","restarts","will restart"],
+    "answer": "has restarted",
+    "explanation": "since Monday があるので現在完了です。",
+    "clue": "since ＋ 過去の時点。",
+    "wrong": {"restarted":"単純過去は since と一緒に使いません。","restarts":"現在形は過去から今までの回数を表せません。","will restart":"未来形は since と矛盾します。"},
+    "collocation": "since Monday（月曜以来）",
+    "translation": "当社の技術者は月曜以降、サーバーを2回再起動しました。"
   },
   {
-    "id": "q021",
-    "category": "時制",
-    "level": 600,
-    "question": "The store ___ a special sale next weekend.",
-    "choices": ["will hold", "held", "has held", "was holding"],
-    "answer": "will hold",
-    "explanation": "next weekend（来週末）は未来を表すので will hold が正解。hold a sale で「セールを開催する」。",
-    "translation": "その店は来週末に特別セールを開催します。"
-  },
-  {
-    "id": "q022",
-    "category": "時制",
-    "level": 600,
-    "question": "The package ___ to the customer yesterday morning.",
-    "choices": ["was delivered", "delivered", "delivers", "is delivering"],
-    "answer": "was delivered",
-    "explanation": "荷物は「届けられる」側なので受動態（be動詞＋過去分詞）です。yesterday があるので過去形の was delivered になります。",
-    "translation": "その荷物は昨日の朝、お客様に届けられました。"
-  },
-  {
-    "id": "q023",
-    "category": "時制",
-    "level": 600,
-    "question": "The factory ___ more than 500 workers at present.",
-    "choices": ["employs", "employed", "was employed", "employ"],
-    "answer": "employs",
-    "explanation": "at present（現在）があるので現在形。主語 The factory は単数なので三単現の s が必要です。",
-    "translation": "その工場は現在、500人以上の従業員を雇用しています。"
-  },
-  {
-    "id": "q024",
+    "id": "r018",
     "category": "時制",
     "level": 730,
-    "question": "Since it opened in 2015, the restaurant ___ three awards.",
-    "choices": ["has won", "wins", "is winning", "will win"],
-    "answer": "has won",
-    "explanation": "since（〜以来）は「過去から今まで」を表し、主節には現在完了 has won を使います。",
-    "translation": "2015年の開店以来、そのレストランは3つの賞を受賞しています。"
+    "question": "The new inventory system ___ by the time the holiday season begins.",
+    "choices": ["will have been installed","has been installing","was installed","installs"],
+    "answer": "will have been installed",
+    "explanation": "未来の時点までの完了で、システムは「設置される」側なので未来完了の受動態です。",
+    "clue": "by the time ＋ 現在形（begins）は未来の基準時。",
+    "wrong": {"has been installing":"能動形で目的語がなく、時制も合いません。","was installed":"過去形は未来の基準時と矛盾します。","installs":"現在形の能動態で、システムが何かを設置する意味になります。"},
+    "collocation": "by the time S V（〜するまでには）",
+    "translation": "年末商戦が始まるまでに、新しい在庫システムは導入済みになります。"
   },
   {
-    "id": "q025",
-    "category": "時制",
-    "level": 730,
-    "question": "By the time the client arrived, we ___ the contract.",
-    "choices": ["had prepared", "prepare", "have prepared", "will prepare"],
-    "answer": "had prepared",
-    "explanation": "顧客が到着した過去の時点より、さらに前に終わっていたことを表すので過去完了 had prepared が正解。",
-    "translation": "顧客が到着するまでに、私たちは契約書を準備し終えていました。"
-  },
-  {
-    "id": "q026",
-    "category": "時制",
-    "level": 730,
-    "question": "The conference room ___ at the moment, so please use the lounge.",
-    "choices": ["is being cleaned", "cleans", "has cleaned", "was cleaning"],
-    "answer": "is being cleaned",
-    "explanation": "at the moment は「ちょうど今」。部屋は「掃除される」側なので、現在進行形の受動態 is being cleaned になります。",
-    "translation": "会議室は現在清掃中ですので、ラウンジをご利用ください。"
-  },
-  {
-    "id": "q027",
+    "id": "r019",
     "category": "時制",
     "level": 860,
-    "question": "By the end of next month, Mr. Park ___ for this company for twenty years.",
-    "choices": ["will have worked", "has worked", "works", "had worked"],
-    "answer": "will have worked",
-    "explanation": "By the end of next month（来月末までに）という未来の時点までの継続を表すので、未来完了 will have worked が正解。",
-    "translation": "来月末で、Parkさんはこの会社に20年勤めたことになります。"
+    "question": "Had the courier left an hour earlier, the samples ___ before the exhibition opened.",
+    "choices": ["would have arrived","would arrive","had arrived","will have arrived"],
+    "answer": "would have arrived",
+    "explanation": "Had S 過去分詞 は If S had 過去分詞 の倒置で、過去の事実に反する仮定です。",
+    "clue": "文頭の Had と、過去の出来事 opened。",
+    "wrong": {"would arrive":"現在の事実に反する仮定の形で、過去の話に合いません。","had arrived":"帰結節には would が必要です。","will have arrived":"未来完了で、過去の仮定に使えません。"},
+    "collocation": "Had S p.p., S would have p.p.",
+    "translation": "宅配業者が1時間早く出ていたら、見本は展示会の開場前に届いたでしょう。"
   },
   {
-    "id": "q028",
-    "category": "時制",
-    "level": 730,
-    "question": "When the fire alarm sounded, the clerks ___ inventory in the stockroom.",
-    "choices": ["were taking", "take", "have taken", "will take"],
-    "answer": "were taking",
-    "explanation": "警報が鳴った過去の瞬間に進行中だった動作なので、過去進行形 were taking です。take inventory は「棚卸しをする」。",
-    "translation": "火災報知器が鳴ったとき、店員たちは倉庫で棚卸しをしていました。"
-  },
-  {
-    "id": "q029",
-    "category": "時制",
-    "level": 730,
-    "question": "If the weather ___ tomorrow, the outdoor event will be held as planned.",
-    "choices": ["improves", "will improve", "improved", "had improved"],
-    "answer": "improves",
-    "explanation": "「もし〜なら」という条件の if 節では、未来のことでも現在形を使います。tomorrow につられて will を選ばないこと。",
-    "translation": "明日天気が良くなれば、屋外イベントは予定どおり開催されます。"
-  },
-  {
-    "id": "q030",
+    "id": "r020",
     "category": "時制",
     "level": 860,
-    "question": "If we ___ the order earlier, the parts would have arrived on time.",
-    "choices": ["had placed", "placed", "place", "have placed"],
-    "answer": "had placed",
-    "explanation": "主節が would have arrived なので、過去の事実に反する仮定（仮定法過去完了）です。if 節は had + 過去分詞になります。",
-    "translation": "もっと早く注文していたら、部品は期日どおりに届いていたでしょう。"
+    "question": "The board recommends that the policy ___ reviewed every two years.",
+    "choices": ["be","is","will be","was"],
+    "answer": "be",
+    "explanation": "recommend that の節では動詞を原形にします（should の省略）。",
+    "clue": "recommends that（提案・推奨を表す動詞）。",
+    "wrong": {"is":"直説法の現在形は、推奨の that 節では使いません。","will be":"未来形も使いません。","was":"過去形は時制が合いません。"},
+    "collocation": "recommend that S (should) 原形",
+    "translation": "役員会は、その方針を2年ごとに見直すよう推奨しています。"
   },
   {
-    "id": "q031",
-    "category": "時制",
-    "level": 860,
-    "question": "The director requested that all expense reports ___ by Friday.",
-    "choices": ["be submitted", "have submitted", "submitting", "will submit"],
-    "answer": "be submitted",
-    "explanation": "request（要求する）などに続く that 節では動詞が原形になります。報告書は「提出される」側なので be submitted が正解。",
-    "translation": "部長は、すべての経費報告書を金曜日までに提出するよう求めました。"
-  },
-  {
-    "id": "q032",
+    "id": "r021",
     "category": "時制",
     "level": 730,
-    "question": "The lease ___ at the end of this month unless the tenant renews it.",
-    "choices": ["will expire", "expired", "has expired", "had expired"],
-    "answer": "will expire",
-    "explanation": "「今月末」はまだ来ていない時点で、「更新しない限り」という条件もあるので未来の will expire が正解。",
-    "translation": "借主が更新しない限り、賃貸契約は今月末で満了します。"
+    "question": "Ms. Grant ___ in the Singapore office for three years before she was promoted.",
+    "choices": ["had been working","has been working","is working","will have worked"],
+    "answer": "had been working",
+    "explanation": "昇進した過去の時点まで続いていた動作なので過去完了進行形です。",
+    "clue": "before she was promoted（過去の基準時）と for three years。",
+    "wrong": {"has been working":"現在まで続く意味になり、過去の基準時と合いません。","is working":"現在進行中の意味です。","will have worked":"未来の基準時に使う形です。"},
+    "collocation": "work for three years before（〜する前に3年勤める）",
+    "translation": "Grantさんは昇進前の3年間、シンガポール支社で勤務していました。"
   },
   {
-    "id": "q033",
+    "id": "r022",
     "category": "時制",
     "level": 600,
-    "question": "Every Monday, the team leader ___ the weekly schedule.",
-    "choices": ["updates", "update", "updating", "to update"],
-    "answer": "updates",
-    "explanation": "Every Monday という習慣なので現在形。主語 the team leader は三人称単数なので s が付きます。",
-    "translation": "毎週月曜日に、チームリーダーは週間予定を更新します。"
+    "question": "The maintenance crew ___ the elevators when the power went out.",
+    "choices": ["was inspecting","inspects","has inspected","will inspect"],
+    "answer": "was inspecting",
+    "explanation": "停電した瞬間に進行中だったので過去進行形です。",
+    "clue": "when the power went out（過去の一瞬）。",
+    "wrong": {"inspects":"現在の習慣を表します。","has inspected":"現在完了は過去の一時点の when 節と使えません。","will inspect":"未来形です。"},
+    "collocation": "the power goes out（停電する）",
+    "translation": "停電したとき、保守班はエレベーターを点検していました。"
   },
   {
-    "id": "q034",
+    "id": "r023",
+    "category": "時制",
+    "level": 730,
+    "question": "Once the contract ___, we will begin hiring additional drivers.",
+    "choices": ["is signed","will be signed","signs","has signing"],
+    "answer": "is signed",
+    "explanation": "時を表す once 節では未来のことも現在形。契約は「署名される」側です。",
+    "clue": "Once（いったん〜したら）と主節の will begin。",
+    "wrong": {"will be signed":"時の副詞節では will を使いません。","signs":"能動態で、契約が署名する意味になります。","has signing":"has の後ろに -ing は置けません。"},
+    "collocation": "once S V（〜したらすぐ）",
+    "translation": "契約に署名がされ次第、ドライバーの追加採用を始めます。"
+  },
+  {
+    "id": "r024",
+    "category": "時制",
+    "level": 860,
+    "question": "If the supplier ___ to meet the deadline, please notify purchasing immediately.",
+    "choices": ["should fail","would fail","will have failed","had failed"],
+    "answer": "should fail",
+    "explanation": "If S should 原形 は「万一〜なら」。主節には命令文も使えます。",
+    "clue": "主節が please の命令文（これからのこと）。",
+    "wrong": {"would fail":"条件節で would はふつう使いません。","will have failed":"条件節で未来完了は使いません。","had failed":"過去の反実仮定で、これからの依頼と合いません。"},
+    "collocation": "fail to meet the deadline（期限に間に合わない）",
+    "translation": "万一、仕入先が期限を守れない場合は、すぐ購買部に知らせてください。"
+  },
+  {
+    "id": "r025",
+    "category": "時制",
+    "level": 730,
+    "question": "Attendance at the annual trade fair ___ steadily over the past five years.",
+    "choices": ["has grown","grew","is growing","had grown"],
+    "answer": "has grown",
+    "explanation": "over the past five years は現在までの期間なので現在完了です。",
+    "clue": "over the past ＋ 期間。",
+    "wrong": {"grew":"過去の一時点の話に使う形で、over the past とは通常組みません。","is growing":"現在進行中の一時的変化で、5年間の累積を表しません。","had grown":"過去の基準時が必要です。"},
+    "collocation": "over the past five years（過去5年で）",
+    "translation": "年次見本市の来場者は、この5年で着実に増えています。"
+  },
+  {
+    "id": "r026",
+    "category": "時制",
+    "level": 600,
+    "question": "Ms. Cho ___ to Busan next Tuesday to meet our distributor.",
+    "choices": ["is flying","flew","has flown","fly"],
+    "answer": "is flying",
+    "explanation": "確定した近い予定は現在進行形で表せます。",
+    "clue": "next Tuesday と、後ろの to meet。",
+    "wrong": {"flew":"過去形は next Tuesday と矛盾します。","has flown":"現在完了は未来の時点と使えません。","fly":"主語が単数なので原形は不可です。"},
+    "collocation": "fly to＋場所（飛行機で〜へ行く）",
+    "translation": "Choさんは販売代理店に会うため、来週火曜に釜山へ飛びます。"
+  },
+  {
+    "id": "r027",
+    "category": "倒置・構文",
+    "level": 860,
+    "question": "___ had the seminar begun than the projector stopped working.",
+    "choices": ["No sooner","Hardly","Not until","Only after"],
+    "answer": "No sooner",
+    "explanation": "No sooner had S p.p. than で「〜するやいなや」です。",
+    "clue": "倒置 had the seminar begun と than。",
+    "wrong": {"Hardly":"Hardly は than でなく when / before と組みます。","Not until":"Not until の後ろに倒置は来ず、than とも組みません。","Only after":"Only after も than と組まず、節の直後で倒置しません。"},
+    "collocation": "No sooner ... than / Hardly ... when",
+    "translation": "セミナーが始まるやいなや、プロジェクターが止まりました。"
+  },
+  {
+    "id": "r028",
+    "category": "倒置・構文",
+    "level": 860,
+    "question": "Not only ___ the delivery late, but several items were also missing.",
+    "choices": ["was","did","has","it was"],
+    "answer": "was",
+    "explanation": "Not only が文頭に出ると倒置になります。述語は形容詞 late なので be動詞です。",
+    "clue": "文頭の Not only と、後ろの形容詞 late。",
+    "wrong": {"did":"did の後ろは動詞の原形が必要です。","has":"has の後ろは過去分詞が必要です。","it was":"it was は倒置されておらず、主語も重複します。"},
+    "collocation": "Not only V S, but S also V",
+    "translation": "配達が遅れただけでなく、品物もいくつか欠けていました。"
+  },
+  {
+    "id": "r029",
+    "category": "倒置・構文",
+    "level": 860,
+    "question": "Enclosed with this letter ___ two complimentary tickets to the gala.",
+    "choices": ["are","is","has","being"],
+    "answer": "are",
+    "explanation": "補語 Enclosed が前に出た倒置文で、主語は two tickets（複数）です。",
+    "clue": "空所の後ろの two tickets が本当の主語。",
+    "wrong": {"is":"直前の letter は前置詞句の一部で主語ではありません。","has":"has では後ろの名詞とつながらず、数も合いません。","being":"being では文の動詞がなくなります。"},
+    "collocation": "Enclosed is/are 〜（〜を同封します）",
+    "translation": "本状に祝賀会の無料招待券を2枚同封いたします。"
+  },
+  {
+    "id": "r030",
+    "category": "倒置・構文",
+    "level": 860,
+    "question": "___ you require further assistance, our help desk is open around the clock.",
+    "choices": ["Should","Were","Had","Might"],
+    "answer": "Should",
+    "explanation": "If you should require の if を省くと Should you require の倒置になります。",
+    "clue": "空所の後ろが「主語＋動詞の原形（you require）」。",
+    "wrong": {"Were":"Were の倒置は Were you to require の形になります。","Had":"Had の倒置は過去分詞（required）が必要です。","Might":"Might は条件節を作る倒置に使いません。"},
+    "collocation": "Should you require 〜（〜が必要な場合は）",
+    "translation": "さらに支援が必要な場合は、当社の相談窓口が24時間対応します。"
+  },
+  {
+    "id": "r031",
     "category": "前置詞",
     "level": 600,
-    "question": "The meeting will start ___ 9:30 A.M.",
-    "choices": ["at", "on", "in", "of"],
-    "answer": "at",
-    "explanation": "時刻の前には at を使います。日付・曜日は on、月・年は in です。",
-    "translation": "会議は午前9時30分に始まります。"
-  },
-  {
-    "id": "q035",
-    "category": "前置詞",
-    "level": 600,
-    "question": "The office will be closed ___ Monday for maintenance.",
-    "choices": ["on", "in", "at", "of"],
-    "answer": "on",
-    "explanation": "曜日や日付の前には on を使います。",
-    "translation": "オフィスは月曜日、保守作業のため閉まります。"
-  },
-  {
-    "id": "q036",
-    "category": "前置詞",
-    "level": 600,
-    "question": "Please submit your application ___ June 30.",
-    "choices": ["by", "until", "in", "at"],
+    "question": "The monthly report must reach the director ___ Thursday afternoon.",
+    "choices": ["by","until","within","since"],
     "answer": "by",
-    "explanation": "by は「〜までに」という期限、until は「〜までずっと」という継続を表します。提出は1回で終わる動作なので by が正解。",
-    "translation": "6月30日までに応募書類を提出してください。"
+    "explanation": "reach は一度で終わる動作なので期限の by です。",
+    "clue": "reach（届く）と曜日。",
+    "wrong": {"until":"until は状態の継続に使います。","within":"within の後ろには期間（two days など）が来ます。","since":"since は過去の起点です。"},
+    "collocation": "by ＋ 期限",
+    "translation": "月次報告書は木曜の午後までに部長に届かなければなりません。"
   },
   {
-    "id": "q037",
+    "id": "r032",
     "category": "前置詞",
     "level": 600,
-    "question": "The shop stays open ___ 8 P.M. on weekdays.",
-    "choices": ["until", "by", "in", "on"],
+    "question": "The pharmacy will remain closed ___ Friday for inventory.",
+    "choices": ["until","by","within","from now"],
     "answer": "until",
-    "explanation": "stay open（開いたままである）は継続する状態なので、「〜までずっと」の until を使います。期限の by との区別が大切です。",
-    "translation": "その店は平日、午後8時まで開いています。"
+    "explanation": "remain closed は状態の継続なので until です。",
+    "clue": "remain（〜のままである）。",
+    "wrong": {"by":"by は期限で、継続の動詞と使えません。","within":"within の後ろには期間が必要です。","from now":"from now は後ろに曜日を直接続けられません。"},
+    "collocation": "remain closed until（〜まで休業する）",
+    "translation": "薬局は棚卸しのため、金曜まで休業します。"
   },
   {
-    "id": "q038",
+    "id": "r033",
     "category": "前置詞",
     "level": 600,
-    "question": "Breakfast is included ___ the room rate.",
-    "choices": ["in", "on", "at", "by"],
-    "answer": "in",
-    "explanation": "be included in 〜 で「〜に含まれている」。決まった組み合わせとして覚えましょう。",
-    "translation": "朝食は宿泊料金に含まれています。"
+    "question": "Ms. Ray has been working at the front desk ___ the past six months.",
+    "choices": ["for","since","until","from"],
+    "answer": "for",
+    "explanation": "期間の長さには for を使います。",
+    "clue": "the past six months（長さ）と現在完了進行形。",
+    "wrong": {"since":"since の後ろは起点（May など）です。","until":"until は「〜まで」という終点を示し、期間の長さは表せません。","from":"from は to などと組んで範囲を示します。"},
+    "collocation": "for the past ＋ 期間（ここ〜の間）",
+    "translation": "Rayさんはこの6か月間、受付で働いています。"
   },
   {
-    "id": "q039",
-    "category": "前置詞",
-    "level": 600,
-    "question": "The bank is located ___ the post office and the pharmacy.",
-    "choices": ["between", "among", "during", "into"],
-    "answer": "between",
-    "explanation": "between A and B で「AとBの間に」。among は3つ以上の集団の中を表します。",
-    "translation": "銀行は郵便局と薬局の間にあります。"
-  },
-  {
-    "id": "q040",
+    "id": "r034",
     "category": "前置詞",
     "level": 730,
-    "question": "___ the heavy rain, the outdoor concert was held as scheduled.",
-    "choices": ["Despite", "Although", "Because", "However"],
-    "answer": "Despite",
-    "explanation": "空所の後ろが名詞句 the heavy rain なので前置詞が必要です。Despite は「〜にもかかわらず」。Although は後ろに主語＋動詞が必要です。",
-    "translation": "大雨にもかかわらず、屋外コンサートは予定どおり開催されました。"
+    "question": "The catering fee is calculated ___ the number of guests.",
+    "choices": ["according to","owing to","prior to","apart from"],
+    "answer": "according to",
+    "explanation": "「人数に応じて」計算するので according to です。",
+    "clue": "is calculated（算定される）。",
+    "wrong": {"owing to":"owing to は原因「〜のせいで」です。","prior to":"prior to は「〜より前に」です。","apart from":"apart from は「〜は別として」です。"},
+    "collocation": "calculate according to（〜に応じて算出する）",
+    "translation": "ケータリング料金は招待客の人数に応じて計算されます。"
   },
   {
-    "id": "q041",
+    "id": "r035",
     "category": "前置詞",
     "level": 730,
-    "question": "The flight was delayed ___ a mechanical problem.",
-    "choices": ["due to", "because", "even though", "instead of"],
-    "answer": "due to",
-    "explanation": "後ろが名詞句なので前置詞の働きをする due to（〜が原因で）が正解。because の後ろには主語＋動詞が必要です。",
-    "translation": "その便は機械の不具合により遅れました。"
+    "question": "___ the recent price increase, demand for our coffee beans remains strong.",
+    "choices": ["Notwithstanding","Owing to","In light of","Along with"],
+    "answer": "Notwithstanding",
+    "explanation": "「値上げにもかかわらず需要は強い」という逆接です。",
+    "clue": "increase（値上げ）と remains strong の対比。",
+    "wrong": {"Owing to":"Owing to は原因を表し、値上げが需要を強めた意味になります。","In light of":"In light of は「〜を考慮して」で逆接ではありません。","Along with":"Along with は「〜と一緒に」です。"},
+    "collocation": "notwithstanding＝despite",
+    "translation": "最近の値上げにもかかわらず、当社のコーヒー豆の需要は依然として堅調です。"
   },
   {
-    "id": "q042",
+    "id": "r036",
     "category": "前置詞",
     "level": 730,
-    "question": "Employees can access the database ___ the company's internal website.",
-    "choices": ["through", "during", "among", "toward"],
-    "answer": "through",
-    "explanation": "through は「〜を通じて」と手段や経路を表します。",
-    "translation": "社員は社内サイトを通じてデータベースにアクセスできます。"
+    "question": "Employees may not discuss the merger with anyone ___ the company.",
+    "choices": ["outside","except","outward","without"],
+    "answer": "outside",
+    "explanation": "「社外の誰とも」なので outside です。",
+    "clue": "anyone ___ the company（人の所属範囲）。",
+    "wrong": {"except":"except だと「会社以外の誰とも」とは言えず、the company は人の例外になりません。","outward":"outward は「外へ向かって」という副詞で、後ろに the company を続けられません。","without":"without は「〜なしで」です。"},
+    "collocation": "anyone outside the company（社外の人）",
+    "translation": "社員は合併について社外の誰とも話してはいけません。"
   },
   {
-    "id": "q043",
-    "category": "前置詞",
-    "level": 730,
-    "question": "The renovation will be completed ___ two weeks.",
-    "choices": ["within", "since", "until", "at"],
-    "answer": "within",
-    "explanation": "期間を表す two weeks の前で「〜以内に」を表すのは within です。until の後ろには時点が来ます。",
-    "translation": "改装は2週間以内に完了します。"
-  },
-  {
-    "id": "q044",
-    "category": "前置詞",
-    "level": 730,
-    "question": "___ the training session, participants learned how to use the new system.",
-    "choices": ["During", "While", "Among", "Between"],
-    "answer": "During",
-    "explanation": "後ろが名詞句なので前置詞 During（〜の間に）が正解。while は接続詞で、主語＋動詞などが続きます。",
-    "translation": "研修の間に、参加者は新しいシステムの使い方を学びました。"
-  },
-  {
-    "id": "q045",
-    "category": "前置詞",
-    "level": 730,
-    "question": "All staff members ___ those on leave must attend the safety seminar.",
-    "choices": ["except", "unless", "without", "against"],
-    "answer": "except",
-    "explanation": "「休暇中の人を除く全員」という意味なので except（〜を除いて）が正解。unless は接続詞です。",
-    "translation": "休暇中の人を除く全社員が安全講習に出席しなければなりません。"
-  },
-  {
-    "id": "q046",
+    "id": "r037",
     "category": "前置詞",
     "level": 860,
-    "question": "___ arrival at the airport, passengers should proceed to Counter 5.",
-    "choices": ["Upon", "Along", "Among", "Beside"],
-    "answer": "Upon",
-    "explanation": "upon + 動作を表す名詞で「〜するとすぐに」。upon arrival（到着したらすぐに）は頻出です。",
-    "translation": "空港に到着されましたら、5番カウンターへお進みください。"
+    "question": "The committee reached its decision ___ much debate.",
+    "choices": ["after","until","within","along"],
+    "answer": "after",
+    "explanation": "「多くの議論の末に」は after much debate です。",
+    "clue": "much debate（長い議論）と reached its decision。",
+    "wrong": {"until":"until は「〜までずっと」で、決定という一度の行為と合いません。","within":"within は期限内を表します。","along":"along は「〜に沿って」です。"},
+    "collocation": "after much debate / deliberation",
+    "translation": "委員会は長い議論の末に結論を出しました。"
   },
   {
-    "id": "q047",
+    "id": "r038",
     "category": "前置詞",
     "level": 860,
-    "question": "___ its low price, the laptop also offers excellent battery life.",
-    "choices": ["In addition to", "In case of", "On behalf of", "In charge of"],
-    "answer": "In addition to",
-    "explanation": "後ろに also（〜もまた）があり、長所を追加しているので In addition to（〜に加えて）が正解。",
-    "translation": "低価格であることに加え、そのノートパソコンは電池の持ちも優れています。"
-  },
-  {
-    "id": "q048",
-    "category": "前置詞",
-    "level": 860,
-    "question": "Mr. Reyes accepted the award ___ the entire research team.",
-    "choices": ["on behalf of", "in spite of", "in case of", "by means of"],
-    "answer": "on behalf of",
-    "explanation": "on behalf of 〜 で「〜を代表して、〜の代わりに」。",
-    "translation": "Reyes氏は研究チーム全員を代表して賞を受け取りました。"
-  },
-  {
-    "id": "q049",
-    "category": "接続詞",
-    "level": 600,
-    "question": "The restaurant was full, ___ we decided to eat somewhere else.",
-    "choices": ["so", "but", "or", "nor"],
-    "answer": "so",
-    "explanation": "前半が原因、後半が結果なので so（だから）が正解。",
-    "translation": "レストランが満席だったので、私たちは別の場所で食べることにしました。"
-  },
-  {
-    "id": "q050",
-    "category": "接続詞",
-    "level": 600,
-    "question": "___ the printer was broken, Mr. Sato used the one on the second floor.",
-    "choices": ["Because", "Despite", "So", "During"],
-    "answer": "Because",
-    "explanation": "後ろに主語＋動詞があり、理由を表すので接続詞 Because が正解。Despite と During は前置詞なので文は続きません。",
-    "translation": "プリンターが壊れていたので、Satoさんは2階のものを使いました。"
-  },
-  {
-    "id": "q051",
-    "category": "接続詞",
-    "level": 600,
-    "question": "Please turn off the lights ___ you leave the office.",
-    "choices": ["before", "during", "so", "despite"],
-    "answer": "before",
-    "explanation": "「退社する前に」という時の関係を表す接続詞が必要です。before は後ろに主語＋動詞を続けられます。",
-    "translation": "退社する前に電気を消してください。"
-  },
-  {
-    "id": "q052",
-    "category": "接続詞",
-    "level": 600,
-    "question": "The room is small ___ comfortable.",
-    "choices": ["but", "because", "so", "unless"],
-    "answer": "but",
-    "explanation": "「狭い」と「快適」は対照的な内容なので but（しかし）でつなぎます。",
-    "translation": "その部屋は狭いですが快適です。"
-  },
-  {
-    "id": "q053",
-    "category": "接続詞",
-    "level": 600,
-    "question": "___ you have any questions, please contact our customer service desk.",
-    "choices": ["If", "That", "Although", "Despite"],
-    "answer": "If",
-    "explanation": "「もし質問があれば」という条件なので If が正解。案内文の決まり文句です。",
-    "translation": "ご質問がありましたら、お客様サービス窓口までご連絡ください。"
-  },
-  {
-    "id": "q054",
-    "category": "接続詞",
-    "level": 730,
-    "question": "___ the product received little advertising, it sold very well.",
-    "choices": ["Although", "Because", "Despite", "However"],
-    "answer": "Although",
-    "explanation": "「ほとんど宣伝されなかった」と「よく売れた」は逆の内容で、後ろに主語＋動詞が続くので接続詞 Although が正解。However は副詞で、2つの文を直接つなげません。",
-    "translation": "その製品はほとんど宣伝されませんでしたが、とてもよく売れました。"
-  },
-  {
-    "id": "q055",
-    "category": "接続詞",
-    "level": 730,
-    "question": "The order will be shipped ___ payment has been confirmed.",
-    "choices": ["as soon as", "as well as", "by", "due to"],
-    "answer": "as soon as",
-    "explanation": "as soon as + 主語＋動詞で「〜したらすぐに」。by と due to は前置詞なので文を続けられません。",
-    "translation": "ご注文品は、お支払いが確認され次第発送されます。"
-  },
-  {
-    "id": "q056",
-    "category": "接続詞",
-    "level": 730,
-    "question": "You may not enter the laboratory ___ you are wearing safety glasses.",
-    "choices": ["unless", "because", "despite", "if"],
+    "question": "All prices are quoted in yen ___ otherwise indicated.",
+    "choices": ["unless","except","without","besides"],
     "answer": "unless",
-    "explanation": "unless は「〜しない限り」。「保護メガネをかけていない限り入れない」という意味になります。",
-    "translation": "保護メガネを着用していない限り、実験室に入ることはできません。"
+    "explanation": "unless otherwise indicated（別途表示がない限り）という定型表現です。",
+    "clue": "otherwise ＋ 過去分詞。",
+    "wrong": {"except":"except は後ろに otherwise indicated を直接置けません。","without":"without の後ろは名詞です。","besides":"besides は「〜に加えて」です。"},
+    "collocation": "unless otherwise noted / indicated",
+    "translation": "別途表示がない限り、価格はすべて円表示です。"
   },
   {
-    "id": "q057",
+    "id": "r039",
+    "category": "前置詞",
+    "level": 600,
+    "question": "Please send your expense claims directly ___ the finance office.",
+    "choices": ["to","at","for","in"],
+    "answer": "to",
+    "explanation": "send A to B で送り先を表します。",
+    "clue": "send ＋ directly ＋ 空所。",
+    "wrong": {"at":"at は地点を指し、send の送り先には使いません。","for":"for は「〜のために」です。","in":"in は場所の中を表し、送り先になりません。"},
+    "collocation": "send A to B",
+    "translation": "経費の請求書は経理室に直接送ってください。"
+  },
+  {
+    "id": "r040",
+    "category": "前置詞",
+    "level": 860,
+    "question": "The survey was conducted ___ behalf of the city council.",
+    "choices": ["on","in","for","at"],
+    "answer": "on",
+    "explanation": "on behalf of で「〜の代理で」です。",
+    "clue": "behalf of。",
+    "wrong": {"in":"in behalf of は現代のビジネス英語ではまれで、標準は on です。","for":"for behalf of という形はありません。","at":"at behalf of という形はありません。"},
+    "collocation": "on behalf of",
+    "translation": "その調査は市議会の依頼を受けて実施されました。"
+  },
+  {
+    "id": "r041",
+    "category": "前置詞",
+    "level": 600,
+    "question": "Ms. Kato is in charge ___ arranging the staff retreat.",
+    "choices": ["of","for","with","to"],
+    "answer": "of",
+    "explanation": "in charge of で「〜を担当している」です。",
+    "clue": "in charge。",
+    "wrong": {"for":"in charge for という形は使いません。","with":"charge with は「〜の罪で告発する」などの意味です。","to":"in charge to は不可です。"},
+    "collocation": "in charge of -ing",
+    "translation": "Katoさんは社員旅行の手配を担当しています。"
+  },
+  {
+    "id": "r042",
+    "category": "前置詞",
+    "level": 600,
+    "question": "The bus to the factory runs ___ twenty minutes.",
+    "choices": ["every","each of","per","all"],
+    "answer": "every",
+    "explanation": "「20分ごとに」は every ＋ 数 ＋ 複数名詞です。",
+    "clue": "twenty minutes（間隔）。",
+    "wrong": {"each of":"each of の後ろには the などが必要です。","per":"per は once per hour のように単位1つに使います。","all":"all twenty minutes は「20分間まるごと」で不自然です。"},
+    "collocation": "every ＋ 数字 ＋ 複数名詞",
+    "translation": "工場行きのバスは20分おきに運行しています。"
+  },
+  {
+    "id": "r043",
+    "category": "前置詞",
+    "level": 730,
+    "question": "The new regulations apply to all vehicles, ___ of their age.",
+    "choices": ["regardless","irrelevant","despite","rather"],
+    "answer": "regardless",
+    "explanation": "regardless of で「〜に関係なく」です。",
+    "clue": "直後の of。",
+    "wrong": {"irrelevant":"irrelevant は of でなく to と組みます。","despite":"despite は of を取りません。","rather":"rather of という形はありません。"},
+    "collocation": "regardless of",
+    "translation": "新規制は年式にかかわらず全車両に適用されます。"
+  },
+  {
+    "id": "r044",
+    "category": "前置詞",
+    "level": 730,
+    "question": "The store reported a profit for the first time ___ several years.",
+    "choices": ["in","since","during","from"],
+    "answer": "in",
+    "explanation": "for the first time in 期間 で「〜ぶりに」です。",
+    "clue": "for the first time と several years。",
+    "wrong": {"since":"since の後ろは起点（2020 など）で、期間の長さは来ません。","during":"during は「〜の間中」で、この定型には使いません。","from":"from は起点を示します。"},
+    "collocation": "for the first time in years（数年ぶりに）",
+    "translation": "その店は数年ぶりに黒字を報告しました。"
+  },
+  {
+    "id": "r045",
+    "category": "前置詞",
+    "level": 600,
+    "question": "The elevator is ___ order, so please use the stairs.",
+    "choices": ["out of","off of","out from","away from"],
+    "answer": "out of",
+    "explanation": "out of order で「故障中」です。",
+    "clue": "so please use the stairs。",
+    "wrong": {"off of":"off of order という形はありません。","out from":"out from order も不可です。","away from":"away from は距離を表します。"},
+    "collocation": "out of order（故障中）",
+    "translation": "エレベーターは故障中のため、階段をご利用ください。"
+  },
+  {
+    "id": "r046",
     "category": "接続詞",
     "level": 600,
-    "question": "Customers can pay either by credit card ___ by bank transfer.",
-    "choices": ["or", "and", "nor", "but"],
-    "answer": "or",
-    "explanation": "either A or B で「AかBのどちらか」。either を見たら or を探しましょう。",
-    "translation": "お客様はクレジットカードか銀行振込のどちらかでお支払いいただけます。"
+    "question": "___ the parking lot is full, visitors may use the garage across the street.",
+    "choices": ["If","Unless","Despite","Whether"],
+    "answer": "If",
+    "explanation": "「満車なら向かいの車庫を使える」という条件です。",
+    "clue": "visitors may use（代わりの案内）。",
+    "wrong": {"Unless":"Unless は「満車でない限り」で逆の意味です。","Despite":"Despite は前置詞で節を続けられません。","Whether":"Whether は or not などを伴う形で、単独の条件には使いません。"},
+    "collocation": "if S V, S may ...",
+    "translation": "駐車場が満車の場合、来訪者は道向かいの車庫を利用できます。"
   },
   {
-    "id": "q058",
+    "id": "r047",
     "category": "接続詞",
     "level": 600,
-    "question": "Both the quality ___ the price of the product satisfied our clients.",
-    "choices": ["and", "or", "nor", "but"],
-    "answer": "and",
-    "explanation": "both A and B で「AもBも両方」。",
-    "translation": "製品の品質と価格の両方が顧客を満足させました。"
+    "question": "The product launch was postponed ___ the packaging had not arrived.",
+    "choices": ["because","because of","so that","whereas"],
+    "answer": "because",
+    "explanation": "後ろが節なので接続詞 because です。",
+    "clue": "the packaging had not arrived という節。",
+    "wrong": {"because of":"because of は前置詞で名詞しか続きません。","so that":"so that は目的を表します。","whereas":"whereas は「一方で」という対比です。"},
+    "collocation": "because S V / because of 名詞",
+    "translation": "包装材が届かなかったため、製品発売は延期されました。"
   },
   {
-    "id": "q059",
+    "id": "r048",
     "category": "接続詞",
     "level": 730,
-    "question": "___ the manager was on a business trip, her assistant handled all inquiries.",
-    "choices": ["While", "During", "Despite", "Nor"],
-    "answer": "While",
-    "explanation": "後ろに主語＋動詞があるので接続詞 While（〜している間）が正解。during は前置詞なので名詞しか続きません。",
-    "translation": "部長が出張している間、アシスタントがすべての問い合わせに対応しました。"
+    "question": "___ Mr. Wu has only been here a month, he already manages two accounts.",
+    "choices": ["Even though","Because","Unless","As if"],
+    "answer": "Even though",
+    "explanation": "「1か月しかいないのに」という逆接です。",
+    "clue": "only（たった）と already（もう）の対比。",
+    "wrong": {"Because":"Because は因果が逆になります。","Unless":"Unless は「〜でない限り」です。","As if":"As if は「まるで〜のように」で文頭の条件になりません。"},
+    "collocation": "even though S V（〜ではあるが）",
+    "translation": "Wuさんはまだ1か月なのに、すでに2つの顧客を担当しています。"
   },
   {
-    "id": "q060",
+    "id": "r049",
     "category": "接続詞",
-    "level": 860,
-    "question": "___ the budget is approved, construction will begin in April.",
-    "choices": ["Provided that", "In spite of", "As a result", "Owing to"],
-    "answer": "Provided that",
-    "explanation": "provided that + 主語＋動詞で「〜という条件で、もし〜なら」。if をかたく言い換えた表現です。",
-    "translation": "予算が承認されれば、建設は4月に始まります。"
+    "level": 730,
+    "question": "The shop will refund your money ___ you present the original receipt.",
+    "choices": ["as long as","as soon as possible","as far as","as much as"],
+    "answer": "as long as",
+    "explanation": "「レシートを提示する限り返金」という条件です。",
+    "clue": "refund（返金）と present the receipt の関係。",
+    "wrong": {"as soon as possible":"as soon as possible は副詞句で、節を続けられません。","as far as":"as far as は as far as I know のように範囲・知識の限定に使います。","as much as":"as much as は量や譲歩を表します。"},
+    "collocation": "as long as（〜である限り）",
+    "translation": "元のレシートをご提示いただければ返金いたします。"
   },
   {
-    "id": "q061",
+    "id": "r050",
     "category": "接続詞",
     "level": 860,
-    "question": "Neither the supplier ___ the distributor was informed of the change.",
-    "choices": ["nor", "or", "and", "but"],
-    "answer": "nor",
-    "explanation": "neither A nor B で「AもBも〜ない」。",
-    "translation": "仕入先も販売業者も、その変更について知らされていませんでした。"
+    "question": "Ms. Bell kept a printed copy ___ the system should fail.",
+    "choices": ["in case","so that","unless","whether"],
+    "answer": "in case",
+    "explanation": "「故障した場合に備えて」は in case です。",
+    "clue": "should fail（万一故障する）。",
+    "wrong": {"so that":"so that は目的で、故障するようにという意味になります。","unless":"unless は「故障しない限り」となり意味が合いません。","whether":"whether は or not を伴う形です。"},
+    "collocation": "in case S should V（万一〜に備えて）",
+    "translation": "Bellさんはシステムが故障した場合に備え、印刷した控えを保管しました。"
   },
   {
-    "id": "q062",
+    "id": "r051",
+    "category": "接続詞",
+    "level": 730,
+    "question": "The east wing will stay open ___ the west wing is being renovated.",
+    "choices": ["while","during","meanwhile","until then"],
+    "answer": "while",
+    "explanation": "後ろが節で「〜の間」を表すのは while です。",
+    "clue": "the west wing is being renovated という節。",
+    "wrong": {"during":"during は前置詞で節を続けられません。","meanwhile":"meanwhile は副詞で2つの節をつなげません。","until then":"until then は「それまで」という副詞句です。"},
+    "collocation": "while S is being p.p.",
+    "translation": "西棟の改装中も、東棟は開いています。"
+  },
+  {
+    "id": "r052",
+    "category": "接続詞",
+    "level": 730,
+    "question": "___ sales have improved, the company still needs to cut costs.",
+    "choices": ["Although","However","Nevertheless","In spite of"],
+    "answer": "Although",
+    "explanation": "節と節をつなぐ逆接の接続詞は Although です。",
+    "clue": "カンマの前後がどちらも節。",
+    "wrong": {"However":"However は副詞で、文と文をつなぐ接続詞ではありません。","Nevertheless":"Nevertheless も副詞です。","In spite of":"In spite of は前置詞で名詞が必要です。"},
+    "collocation": "Although S V, S V",
+    "translation": "売上は改善しましたが、会社は依然として経費を削減する必要があります。"
+  },
+  {
+    "id": "r053",
+    "category": "接続詞",
+    "level": 730,
+    "question": "The invoice will not be processed ___ it is approved by a department head.",
+    "choices": ["until","by the time","since","after"],
+    "answer": "until",
+    "explanation": "not ... until で「〜して初めて」です。",
+    "clue": "will not be processed という否定と承認の関係。",
+    "wrong": {"by the time":"by the time は「〜するまでには」で、完了を表す主節と使います。","since":"since は起点・理由です。","after":"after だと「承認の後は処理しない」という逆の意味になります。"},
+    "collocation": "not ... until S V（〜するまで…しない）",
+    "translation": "請求書は部長の承認を受けるまで処理されません。"
+  },
+  {
+    "id": "r054",
+    "category": "接続詞",
+    "level": 600,
+    "question": "The job requires not only fluent English ___ strong computer skills.",
+    "choices": ["but also","and also","as well","or else"],
+    "answer": "but also",
+    "explanation": "not only A but also B の形です。",
+    "clue": "not only があること。",
+    "wrong": {"and also":"not only は and also とは組みません。","as well":"as well は文末に置く副詞です。","or else":"or else は「さもないと」です。"},
+    "collocation": "not only A but also B",
+    "translation": "この仕事には流ちょうな英語力だけでなく、高いパソコン技能も必要です。"
+  },
+  {
+    "id": "r055",
     "category": "接続詞",
     "level": 860,
-    "question": "The venue was changed ___ more people could attend the seminar.",
-    "choices": ["so that", "in order to", "such as", "due to"],
+    "question": "___ the client accepts the estimate or not, we need an answer by Monday.",
+    "choices": ["Whether","If","Either","Unless"],
+    "answer": "Whether",
+    "explanation": "「〜であろうとなかろうと」は Whether ... or not です。",
+    "clue": "or not と文頭の位置。",
+    "wrong": {"If":"If は譲歩「〜かどうかにかかわらず」の意味で文頭に置けません。","Either":"Either は or で2つの語句を並べる形で、節の譲歩は作れません。","Unless":"Unless は or not と組みません。"},
+    "collocation": "Whether S V or not",
+    "translation": "顧客が見積もりを受け入れるかどうかにかかわらず、月曜までに返事が必要です。"
+  },
+  {
+    "id": "r056",
+    "category": "接続詞",
+    "level": 730,
+    "question": "Please arrive early ___ you can complete the registration form.",
+    "choices": ["so that","in order to","because of","as a result"],
     "answer": "so that",
-    "explanation": "so that + 主語 + can/could で「〜できるように」と目的を表します。in order to の後ろは動詞の原形です。",
-    "translation": "より多くの人がセミナーに参加できるよう、会場が変更されました。"
+    "explanation": "「記入できるように」という目的です。",
+    "clue": "後ろが主語＋can の節。",
+    "wrong": {"in order to":"in order to の後ろは動詞の原形です。","because of":"because of の後ろは名詞です。","as a result":"as a result は結果を表す副詞句です。"},
+    "collocation": "so that S can V",
+    "translation": "登録用紙に記入できるよう、早めにお越しください。"
   },
   {
-    "id": "q063",
+    "id": "r057",
+    "category": "接続詞",
+    "level": 860,
+    "question": "The offer is attractive, ___ the delivery schedule is unrealistic.",
+    "choices": ["except that","except for","apart from","instead"],
+    "answer": "except that",
+    "explanation": "「ただし〜という点を除けば」は except that ＋節です。",
+    "clue": "後ろが節（the delivery schedule is）。",
+    "wrong": {"except for":"except for は前置詞で名詞しか続きません。","apart from":"apart from も前置詞です。","instead":"instead は副詞で節をつなげません。"},
+    "collocation": "except that S V（ただし〜）",
+    "translation": "その提案は魅力的ですが、納期が非現実的な点が問題です。"
+  },
+  {
+    "id": "r058",
+    "category": "接続詞",
+    "level": 860,
+    "question": "___ demand rises, the factory adds a night shift.",
+    "choices": ["Whenever","Whatever","However","Wherever"],
+    "answer": "Whenever",
+    "explanation": "「需要が増えるたびに」です。",
+    "clue": "the factory adds（繰り返しの対応）。",
+    "wrong": {"Whatever":"Whatever は名詞の働きが必要で、この節に欠けた名詞はありません。","However":"However は「どれほど〜でも」で直後に形容詞などが来ます。","Wherever":"Wherever は場所の意味です。"},
+    "collocation": "whenever S V（〜するときはいつも）",
+    "translation": "需要が増えるたびに、工場は夜勤を追加します。"
+  },
+  {
+    "id": "r059",
     "category": "語彙",
     "level": 600,
-    "question": "We apologize for any ___ caused by the road construction.",
-    "choices": ["inconvenience", "experience", "confidence", "reference"],
-    "answer": "inconvenience",
-    "explanation": "apologize for any inconvenience（ご不便をおかけして申し訳ありません）はお知らせ文の定番表現です。",
-    "translation": "道路工事によりご不便をおかけしますことをお詫び申し上げます。"
+    "question": "Please ___ your seat belt until the bus comes to a complete stop.",
+    "choices": ["fasten","tie","attach","connect"],
+    "answer": "fasten",
+    "explanation": "シートベルトを締めるは fasten your seat belt です。",
+    "clue": "seat belt との組み合わせ。",
+    "wrong": {"tie":"tie はひもやネクタイを結ぶときに使います。","attach":"attach は「（物を別の物に）取り付ける」です。","connect":"connect は「（機器などを）接続する」です。"},
+    "collocation": "fasten a seat belt",
+    "translation": "バスが完全に停車するまでシートベルトをお締めください。"
   },
   {
-    "id": "q064",
+    "id": "r060",
     "category": "語彙",
     "level": 600,
-    "question": "Please ___ the attached file for more details.",
-    "choices": ["see", "look", "listen", "glance"],
-    "answer": "see",
-    "explanation": "see the attached file で「添付ファイルをご覧ください」。look は at、listen は to が必要なので、目的語を直接とれません。",
-    "translation": "詳細は添付ファイルをご覧ください。"
+    "question": "Customers can ___ the status of their order on our website.",
+    "choices": ["check","watch","look","meet"],
+    "answer": "check",
+    "explanation": "注文状況を「確認する」は check です。",
+    "clue": "the status of their order。",
+    "wrong": {"watch":"watch は動くものをじっと見るときに使います。","look":"look は at が必要です。","meet":"meet は status を目的語にしません。"},
+    "collocation": "check the status of",
+    "translation": "お客様は当社サイトで注文状況を確認できます。"
   },
   {
-    "id": "q065",
-    "category": "語彙",
-    "level": 600,
-    "question": "Customers will receive a full ___ if the product is defective.",
-    "choices": ["refund", "tour", "salary", "recipe"],
-    "answer": "refund",
-    "explanation": "「欠陥品なら全額〜を受け取る」という文脈から refund（返金）が正解。full refund で「全額返金」。",
-    "translation": "製品に欠陥がある場合、お客様は全額返金を受けられます。"
-  },
-  {
-    "id": "q066",
-    "category": "語彙",
-    "level": 600,
-    "question": "The company plans to ___ twenty new engineers this year.",
-    "choices": ["hire", "repair", "arrive", "apply"],
-    "answer": "hire",
-    "explanation": "「新しいエンジニアを20人」を目的語にとる動詞は hire（雇う）です。apply は apply for 〜 の形で「〜に応募する」。",
-    "translation": "その会社は今年、新しいエンジニアを20人採用する予定です。"
-  },
-  {
-    "id": "q067",
-    "category": "語彙",
-    "level": 600,
-    "question": "The hotel offers a free shuttle ___ to the airport.",
-    "choices": ["service", "degree", "method", "habit"],
-    "answer": "service",
-    "explanation": "shuttle service で「送迎サービス」。ホテルの案内によく出ます。",
-    "translation": "そのホテルは空港までの無料送迎サービスを提供しています。"
-  },
-  {
-    "id": "q068",
+    "id": "r061",
     "category": "語彙",
     "level": 730,
-    "question": "The marketing team is trying to ___ younger customers with a new app.",
-    "choices": ["attract", "attend", "assemble", "attempt"],
-    "answer": "attract",
-    "explanation": "attract customers で「顧客を引きつける」。attend は「出席する」、attempt は「試みる」。",
-    "translation": "マーケティングチームは新しいアプリで若い顧客を引きつけようとしています。"
+    "question": "The new marketing director will ___ responsibility for all overseas campaigns.",
+    "choices": ["assume","resume","presume","consume"],
+    "answer": "assume",
+    "explanation": "責任を「引き受ける」は assume responsibility です。",
+    "clue": "responsibility との組み合わせ。",
+    "wrong": {"resume":"resume は「再開する」です。","presume":"presume は「推定する」です。","consume":"consume は「消費する」です。"},
+    "collocation": "assume responsibility for",
+    "translation": "新しいマーケティング部長が海外の全キャンペーンの責任を負います。"
   },
   {
-    "id": "q069",
+    "id": "r062",
     "category": "語彙",
     "level": 730,
-    "question": "Due to a ___ of raw materials, production was temporarily stopped.",
-    "choices": ["shortage", "passage", "package", "message"],
-    "answer": "shortage",
-    "explanation": "生産が止まった理由なので shortage（不足）が正解。a shortage of 〜 で「〜の不足」。",
-    "translation": "原材料の不足により、生産は一時停止されました。"
+    "question": "The airline will ___ passengers for meals if a flight is delayed over three hours.",
+    "choices": ["compensate","replace","reward","exchange"],
+    "answer": "compensate",
+    "explanation": "「人に食事代を補償する」は compensate 人 for です。",
+    "clue": "passengers for meals という「人＋for＋費用」。",
+    "wrong": {"replace":"replace は「取り替える」です。","reward":"reward は功績などに「報いる」で、遅延の埋め合わせには使いません。","exchange":"exchange は「交換する」です。"},
+    "collocation": "compensate A for B",
+    "translation": "3時間を超える遅延の場合、航空会社は乗客の食事代を補償します。"
   },
   {
-    "id": "q070",
+    "id": "r063",
     "category": "語彙",
     "level": 730,
-    "question": "Mr. Brown's flight was canceled, so the interview has been ___ until next Tuesday.",
-    "choices": ["postponed", "reminded", "proceeded", "occupied"],
-    "answer": "postponed",
-    "explanation": "postpone A until B で「AをBまで延期する」。put off と同じ意味です。",
-    "translation": "Brownさんの便が欠航になったため、面接は来週の火曜日まで延期されました。"
+    "question": "Ms. Hall made a ___ contribution to the success of the campaign.",
+    "choices": ["significant","numerous","plentiful","sizable amount"],
+    "answer": "significant",
+    "explanation": "contribution を「大きな」と修飾するのは significant です。",
+    "clue": "a ___ contribution という単数名詞。",
+    "wrong": {"numerous":"numerous は複数名詞と使います。","plentiful":"plentiful は「豊富な」で、供給量に使います。","sizable amount":"sizable amount は名詞を含み、contribution の前に置けません。"},
+    "collocation": "make a significant contribution to",
+    "translation": "Hallさんはキャンペーンの成功に大きく貢献しました。"
   },
   {
-    "id": "q071",
+    "id": "r064",
     "category": "語彙",
     "level": 730,
-    "question": "The gym membership must be ___ every twelve months.",
-    "choices": ["renewed", "remained", "resembled", "relied"],
-    "answer": "renewed",
-    "explanation": "会員資格を12か月ごとに「更新する」ので renew が正解。契約や免許にも使います。",
-    "translation": "ジムの会員資格は12か月ごとに更新しなければなりません。"
+    "question": "The hotel will ___ your reservation until 9 P.M. if you call ahead.",
+    "choices": ["hold","keep up","save up","maintain up"],
+    "answer": "hold",
+    "explanation": "予約を「取り置く」は hold a reservation です。",
+    "clue": "reservation と until 9 P.M.。",
+    "wrong": {"keep up":"keep up は「維持してついていく」です。","save up":"save up は「貯金する」です。","maintain up":"maintain up という句動詞はありません。"},
+    "collocation": "hold a reservation",
+    "translation": "事前にお電話いただければ、午後9時まで予約をお取り置きします。"
   },
   {
-    "id": "q072",
+    "id": "r065",
     "category": "語彙",
     "level": 730,
-    "question": "The new model is ___ to be released in March.",
-    "choices": ["scheduled", "equipped", "located", "composed"],
-    "answer": "scheduled",
-    "explanation": "be scheduled to do で「〜する予定である」。",
-    "translation": "新モデルは3月に発売される予定です。"
+    "question": "The two companies will ___ a partnership to develop electric trucks.",
+    "choices": ["form","shape up","found up","make up"],
+    "answer": "form",
+    "explanation": "提携を「結ぶ」は form a partnership です。",
+    "clue": "partnership との組み合わせ。",
+    "wrong": {"shape up":"shape up は「（計画などが）具体化する」です。","found up":"found up という表現はありません。","make up":"make up は「作り話をする、構成する」です。"},
+    "collocation": "form a partnership / alliance",
+    "translation": "2社は電動トラック開発のため提携を結びます。"
   },
   {
-    "id": "q073",
-    "category": "語彙",
-    "level": 730,
-    "question": "Please note that the prices listed are ___ to change without notice.",
-    "choices": ["subject", "capable", "familiar", "aware"],
-    "answer": "subject",
-    "explanation": "be subject to 〜 で「〜を受けることがある」。subject to change（変更の可能性がある）は案内文の頻出表現です。",
-    "translation": "記載の価格は予告なく変更されることがありますのでご注意ください。"
-  },
-  {
-    "id": "q074",
-    "category": "語彙",
-    "level": 730,
-    "question": "The workshop is open to all employees, but seating is ___.",
-    "choices": ["limited", "entire", "previous", "absent"],
-    "answer": "limited",
-    "explanation": "but があるので「全員参加可能だが席は限られている」となる limited が正解。",
-    "translation": "その研修会は全社員が参加できますが、席数に限りがあります。"
-  },
-  {
-    "id": "q075",
+    "id": "r066",
     "category": "語彙",
     "level": 860,
-    "question": "The manager asked the staff to ___ with the new safety regulations.",
-    "choices": ["comply", "adhere", "observe", "follow"],
-    "answer": "comply",
-    "explanation": "comply with 〜 で「（規則）に従う」。adhere は to をとり、observe と follow は前置詞なしで目的語をとります。",
-    "translation": "部長は、新しい安全規則に従うよう社員に求めました。"
+    "question": "Before signing the lease, please read the ___ print carefully.",
+    "choices": ["fine","small-scale","thin","narrow"],
+    "answer": "fine",
+    "explanation": "契約書の細かい但し書きは the fine print です。",
+    "clue": "read the ___ print と lease。",
+    "wrong": {"small-scale":"small-scale は「小規模な」です。","thin":"thin は厚みの「薄い」です。","narrow":"narrow は幅の「狭い」です。"},
+    "collocation": "read the fine print",
+    "translation": "賃貸契約に署名する前に、細かい条項をよく読んでください。"
   },
   {
-    "id": "q076",
-    "category": "語彙",
-    "level": 860,
-    "question": "The accountant discovered a ___ between the invoice and the delivery record.",
-    "choices": ["discrepancy", "reimbursement", "prerequisite", "testimonial"],
-    "answer": "discrepancy",
-    "explanation": "between A and B と結びつき「AとBの食い違い」を表す discrepancy が正解。",
-    "translation": "会計担当者は請求書と納品記録の食い違いを発見しました。"
-  },
-  {
-    "id": "q077",
-    "category": "語彙",
-    "level": 860,
-    "question": "The company will ___ employees for travel expenses related to the conference.",
-    "choices": ["reimburse", "refurbish", "withdraw", "allocate"],
-    "answer": "reimburse",
-    "explanation": "reimburse 人 for 費用で「人に費用を払い戻す」。refurbish は「改装する」、allocate は「割り当てる」。",
-    "translation": "会社は、会議に関連する交通費を社員に払い戻します。"
-  },
-  {
-    "id": "q078",
-    "category": "語彙",
-    "level": 860,
-    "question": "Negotiations were delayed by an ___ clause that could be interpreted in two ways.",
-    "choices": ["ambiguous", "adjacent", "abundant", "anonymous"],
-    "answer": "ambiguous",
-    "explanation": "「2通りに解釈できる」という説明から ambiguous（あいまいな）が正解。",
-    "translation": "2通りに解釈できるあいまいな条項のために、交渉が遅れました。"
-  },
-  {
-    "id": "q079",
+    "id": "r067",
     "category": "語彙",
     "level": 730,
-    "question": "The new travel policy will take ___ on the first of October.",
-    "choices": ["effect", "action", "advantage", "part"],
-    "answer": "effect",
-    "explanation": "take effect で「（規則などが）発効する」。take part は「参加する」、take action は「行動を起こす」。",
-    "translation": "新しい出張規定は10月1日に発効します。"
+    "question": "The manufacturer issued a ___ of 5,000 heaters because of a wiring fault.",
+    "choices": ["recall","retreat","removal","return"],
+    "answer": "recall",
+    "explanation": "欠陥品の「回収」は recall です。",
+    "clue": "manufacturer issued と wiring fault。",
+    "wrong": {"retreat":"retreat は「撤退、合宿」です。","removal":"removal は「除去」で、issue a removal とは言いません。","return":"return は購入者側の「返品」です。"},
+    "collocation": "issue a recall",
+    "translation": "メーカーは配線の欠陥のため、ヒーター5,000台の回収を発表しました。"
   },
   {
-    "id": "q080",
+    "id": "r068",
+    "category": "語彙",
+    "level": 860,
+    "question": "The terms of the contract are ___ for another twelve months.",
+    "choices": ["binding","bounding","tying","fastening"],
+    "answer": "binding",
+    "explanation": "契約が「拘束力を持つ」は binding です。",
+    "clue": "terms of the contract。",
+    "wrong": {"bounding":"bounding は「跳ねる」などの意味です。","tying":"tying はひもを結ぶ意味で、この形では使いません。","fastening":"fastening は「固定」です。"},
+    "collocation": "a binding agreement",
+    "translation": "契約条件はあと12か月間、拘束力があります。"
+  },
+  {
+    "id": "r069",
+    "category": "語彙",
+    "level": 730,
+    "question": "Quarterly earnings ___ analysts' expectations by a wide margin.",
+    "choices": ["exceeded","excelled","exerted","extended"],
+    "answer": "exceeded",
+    "explanation": "予想を「上回る」は exceed expectations です。",
+    "clue": "expectations と by a wide margin。",
+    "wrong": {"excelled":"excelled は「（〜に）秀でる」で、excel at / in の形です。","exerted":"exerted は「（力を）及ぼす」です。","extended":"extended は「延長した」です。"},
+    "collocation": "exceed expectations",
+    "translation": "四半期の収益はアナリストの予想を大きく上回りました。"
+  },
+  {
+    "id": "r070",
+    "category": "語彙",
+    "level": 730,
+    "question": "The museum's new wing is ___ to open in early spring.",
+    "choices": ["expected","hoped","looked","thought of"],
+    "answer": "expected",
+    "explanation": "be expected to do で「〜する見込み」です。",
+    "clue": "is ___ to open。",
+    "wrong": {"hoped":"hoped は It is hoped that の形で使い、物を主語に be hoped to とはしません。","looked":"looked は is looked to の形ではこの意味になりません。","thought of":"thought of は後ろに to 不定詞を取りません。"},
+    "collocation": "be expected to do",
+    "translation": "美術館の新館は早春に開館する見込みです。"
+  },
+  {
+    "id": "r071",
+    "category": "語彙",
+    "level": 860,
+    "question": "Management is taking steps to ___ employee turnover.",
+    "choices": ["curb","bend","fold","hinder from"],
+    "answer": "curb",
+    "explanation": "離職を「抑える」は curb turnover です。",
+    "clue": "turnover（離職率）と taking steps。",
+    "wrong": {"bend":"bend は「曲げる」です。","fold":"fold は「折る」です。","hinder from":"hinder from は hinder A from -ing の形です。"},
+    "collocation": "curb costs / turnover",
+    "translation": "経営陣は離職を抑える対策を講じています。"
+  },
+  {
+    "id": "r072",
+    "category": "語彙",
+    "level": 600,
+    "question": "Participants must ___ in advance because space is limited.",
+    "choices": ["register","record","enroll up","list"],
+    "answer": "register",
+    "explanation": "事前に「登録する」は register（自動詞）です。",
+    "clue": "in advance と space is limited。",
+    "wrong": {"record":"record は「記録する」で目的語が必要です。","enroll up":"enroll up という形はありません。","list":"list は「一覧にする」で目的語が必要です。"},
+    "collocation": "register in advance",
+    "translation": "席に限りがあるため、参加者は事前に登録してください。"
+  },
+  {
+    "id": "r073",
+    "category": "語彙",
+    "level": 600,
+    "question": "The repair work caused a brief ___ in Internet service.",
+    "choices": ["interruption","interview","introduction","intention"],
+    "answer": "interruption",
+    "explanation": "サービスの「中断」は interruption です。",
+    "clue": "repair work caused と brief。",
+    "wrong": {"interview":"interview は「面接」です。","introduction":"introduction は「紹介・導入」で、修理が短い導入を起こすのは不自然です。","intention":"intention は「意図」です。"},
+    "collocation": "an interruption in service",
+    "translation": "修理作業により、インターネットが一時的に中断しました。"
+  },
+  {
+    "id": "r074",
+    "category": "語彙",
+    "level": 860,
+    "question": "Ms. Adler has a proven track ___ in expanding regional markets.",
+    "choices": ["record","report","result","history of"],
+    "answer": "record",
+    "explanation": "実績は track record です。",
+    "clue": "proven track と in -ing。",
+    "wrong": {"report":"track report という熟語はありません。","result":"track result も不可です。","history of":"history of を入れると of in となり文が崩れます。"},
+    "collocation": "a proven track record",
+    "translation": "Adlerさんには地域市場を拡大してきた確かな実績があります。"
+  },
+  {
+    "id": "r075",
+    "category": "語彙",
+    "level": 860,
+    "question": "The sales team must ___ strictly to the company's privacy guidelines.",
+    "choices": ["adhere","comply","obey","follow"],
+    "answer": "adhere",
+    "explanation": "後ろが to なので adhere to です。",
+    "clue": "strictly to。",
+    "wrong": {"comply":"comply は with を取ります。","obey":"obey は前置詞なしで目的語を取ります。","follow":"follow も前置詞なしで目的語を取ります。"},
+    "collocation": "adhere to（〜を厳守する）",
+    "translation": "営業チームは会社の個人情報指針を厳守しなければなりません。"
+  },
+  {
+    "id": "r076",
+    "category": "語彙",
+    "level": 600,
+    "question": "We offer a ___ range of office chairs to suit every budget.",
+    "choices": ["wide","large-sized","broadly","vastly"],
+    "answer": "wide",
+    "explanation": "「幅広い品ぞろえ」は a wide range of です。",
+    "clue": "a ___ range of。",
+    "wrong": {"large-sized":"large-sized は物の寸法の「大型の」で、range と組みません。","broadly":"broadly は副詞です。","vastly":"vastly は副詞です。"},
+    "collocation": "a wide range of",
+    "translation": "あらゆる予算に合う幅広い事務用椅子をご用意しています。"
+  },
+  {
+    "id": "r077",
+    "category": "語彙",
+    "level": 730,
+    "question": "The city will ___ a ban on street parking downtown next month.",
+    "choices": ["impose","expose","compose","propose to"],
+    "answer": "impose",
+    "explanation": "禁止を「課す」は impose a ban on です。",
+    "clue": "a ban on。",
+    "wrong": {"expose":"expose は「さらす」です。","compose":"compose は「構成する、作曲する」です。","propose to":"propose to は後ろに名詞 a ban を置くと意味が通りません。"},
+    "collocation": "impose a ban on",
+    "translation": "市は来月、中心街の路上駐車を禁止します。"
+  },
+  {
+    "id": "r078",
     "category": "代名詞",
     "level": 600,
-    "question": "Mr. Kim asked ___ assistant to print the documents.",
-    "choices": ["his", "him", "he", "himself"],
-    "answer": "his",
-    "explanation": "名詞 assistant の前なので「〜の」を表す所有格 his が必要です。",
-    "translation": "Kimさんは自分のアシスタントに書類を印刷するよう頼みました。"
+    "question": "Each of the interns has been assigned ___ own mentor.",
+    "choices": ["his or her","their's","its","hers"],
+    "answer": "his or her",
+    "explanation": "Each of は単数扱いで、人を受けます。",
+    "clue": "Each of the interns と own。",
+    "wrong": {"their's":"their's という語はありません。","its":"its は人を受けません。","hers":"hers は所有代名詞で own の前に置けません。"},
+    "collocation": "one's own",
+    "translation": "実習生一人ひとりに担当の指導役が付けられています。"
   },
   {
-    "id": "q081",
-    "category": "代名詞",
-    "level": 600,
-    "question": "The employees were asked to bring ___ own lunch to the picnic.",
-    "choices": ["their", "they", "them", "theirs"],
-    "answer": "their",
-    "explanation": "所有格 + own + 名詞で「自分自身の〜」。employees を受けるので their が正解。",
-    "translation": "社員たちは、ピクニックに自分の昼食を持ってくるよう言われました。"
-  },
-  {
-    "id": "q082",
-    "category": "代名詞",
-    "level": 600,
-    "question": "Ms. Lopez finished the entire project by ___.",
-    "choices": ["herself", "her", "she", "hers"],
-    "answer": "herself",
-    "explanation": "by oneself で「1人で、独力で」。主語が Ms. Lopez なので herself になります。",
-    "translation": "Lopezさんは1人でそのプロジェクト全体を終わらせました。"
-  },
-  {
-    "id": "q083",
-    "category": "代名詞",
-    "level": 600,
-    "question": "If you see Mr. Hall, please give ___ this envelope.",
-    "choices": ["him", "he", "his", "himself"],
-    "answer": "him",
-    "explanation": "give + 人 + 物の「人」は目的語なので目的格 him が正解。",
-    "translation": "Hallさんに会ったら、この封筒を渡してください。"
-  },
-  {
-    "id": "q084",
+    "id": "r079",
     "category": "代名詞",
     "level": 730,
-    "question": "A friend of ___ recommended this accounting software.",
-    "choices": ["mine", "my", "me", "myself"],
-    "answer": "mine",
-    "explanation": "a friend of + 所有代名詞で「（私の）友人の1人」。my は後ろに名詞が必要です。",
-    "translation": "私の友人の1人がこの会計ソフトを薦めてくれました。"
+    "question": "Our delivery fees are lower than ___ charged by other services.",
+    "choices": ["those","that","them","ones of"],
+    "answer": "those",
+    "explanation": "fees（複数）の繰り返しを避ける those です。",
+    "clue": "比較対象の fees と、後ろの charged。",
+    "wrong": {"that":"that は単数名詞の代わりです。","them":"them は後ろに修飾語を続けてこの意味にできません。","ones of":"ones of という形はこの位置では使えません。"},
+    "collocation": "those p.p.（〜されるもの）",
+    "translation": "当社の配送料は他社の料金より安いです。"
   },
   {
-    "id": "q085",
+    "id": "r080",
     "category": "代名詞",
     "level": 730,
-    "question": "The quality of our fabric is better than ___ of our competitors.",
-    "choices": ["that", "those", "it", "this"],
-    "answer": "that",
-    "explanation": "比較の対象をそろえるため、the quality の繰り返しを避けて that を使います。複数形の名詞なら those になります。",
-    "translation": "当社の生地の品質は、競合他社のものより優れています。"
+    "question": "Mr. Olsen prefers to prepare the presentation slides ___.",
+    "choices": ["himself","him","his","he"],
+    "answer": "himself",
+    "explanation": "「自分で」という強調の再帰代名詞です。",
+    "clue": "文の要素はそろっていて、主語を強調する位置。",
+    "wrong": {"him":"目的格はこの位置に置くと目的語が重複します。","his":"所有格の後ろには名詞が必要です。","he":"主格は文末に置けません。"},
+    "collocation": "do something oneself",
+    "translation": "Olsenさんは発表スライドを自分で作るほうを好みます。"
   },
   {
-    "id": "q086",
-    "category": "代名詞",
-    "level": 730,
-    "question": "We have two offices in Nagoya; one is near the station, and ___ is by the port.",
-    "choices": ["the other", "other", "each other", "others"],
-    "answer": "the other",
-    "explanation": "2つのうち1つを one、残りの1つを the other で表します。",
-    "translation": "名古屋には事務所が2つあり、1つは駅の近く、もう1つは港のそばです。"
-  },
-  {
-    "id": "q087",
-    "category": "代名詞",
-    "level": 730,
-    "question": "___ who wish to attend the seminar must register online by Thursday.",
-    "choices": ["Those", "They", "Them", "Themselves"],
-    "answer": "Those",
-    "explanation": "those who 〜 で「〜する人々」。関係詞 who の前に置けるのは those です。",
-    "translation": "セミナーに参加を希望する方は、木曜日までにオンラインで登録しなければなりません。"
-  },
-  {
-    "id": "q088",
-    "category": "代名詞",
-    "level": 730,
-    "question": "The two sales teams support ___ by sharing customer information.",
-    "choices": ["each other", "other", "every", "its own"],
-    "answer": "each other",
-    "explanation": "each other は「お互い」を表す代名詞で、動詞の目的語になります。",
-    "translation": "2つの営業チームは、顧客情報を共有して互いに支え合っています。"
-  },
-  {
-    "id": "q089",
+    "id": "r081",
     "category": "代名詞",
     "level": 860,
-    "question": "Although several candidates were interviewed, ___ had the required license.",
-    "choices": ["none", "no", "not", "any"],
-    "answer": "none",
-    "explanation": "主語になれる代名詞が必要です。Although（〜だが）との対比から「誰も〜ない」の none が正解。no は後ろに名詞が必要です。",
-    "translation": "数人の候補者が面接を受けましたが、必要な免許を持つ人は1人もいませんでした。"
+    "question": "We received two bids, but ___ of them met our requirements.",
+    "choices": ["neither","none","either","both"],
+    "answer": "neither",
+    "explanation": "2つのうち「どちらも〜ない」は neither です。",
+    "clue": "two bids と逆接の but。",
+    "wrong": {"none":"none は3つ以上に使うのが基本です。","either":"either は「どちらか一方」で、but の逆接に合いません。","both":"both は要件を満たした意味になり but と合いません。"},
+    "collocation": "neither of the two",
+    "translation": "入札は2件ありましたが、どちらも要件を満たしませんでした。"
   },
   {
-    "id": "q090",
-    "category": "関係詞",
-    "level": 600,
-    "question": "The woman ___ is speaking with the receptionist is our new director.",
-    "choices": ["who", "which", "whose", "whom"],
-    "answer": "who",
-    "explanation": "先行詞が人（The woman）で、後ろに動詞 is が続くので主格の who が正解。",
-    "translation": "受付係と話している女性は、私たちの新しい部長です。"
-  },
-  {
-    "id": "q091",
-    "category": "関係詞",
-    "level": 730,
-    "question": "The company ___ products are sold worldwide will open an office in Sendai.",
-    "choices": ["whose", "who", "which", "that"],
-    "answer": "whose",
-    "explanation": "後ろの名詞 products とつながり「その会社の製品」となるので、所有を表す whose が正解。",
-    "translation": "製品が世界中で売られているその会社は、仙台に事務所を開きます。"
-  },
-  {
-    "id": "q092",
-    "category": "関係詞",
-    "level": 730,
-    "question": "The conference center ___ the event will take place has free parking.",
-    "choices": ["where", "which", "who", "what"],
-    "answer": "where",
-    "explanation": "後ろの the event will take place は主語も動詞もそろった完全な文です。場所を説明し、完全な文が続くときは where を使います。",
-    "translation": "そのイベントが行われる会議場には無料駐車場があります。"
-  },
-  {
-    "id": "q093",
-    "category": "関係詞",
+    "id": "r082",
+    "category": "代名詞",
     "level": 860,
-    "question": "The survey results, ___ were published last week, surprised the marketing team.",
-    "choices": ["which", "that", "what", "who"],
+    "question": "The firm has twelve branches, most of ___ are located in coastal cities.",
+    "choices": ["which","them","what","those"],
     "answer": "which",
-    "explanation": "先行詞が物で、カンマの後ろに補足説明が続く形なので which が正解。カンマの後ろの関係代名詞に that は使えません。",
-    "translation": "その調査結果は先週発表されたもので、マーケティングチームを驚かせました。"
+    "explanation": "カンマで区切られた2つの節をつなぐので、関係代名詞 which が必要です。",
+    "clue": "most of ___ と、接続詞がないこと。",
+    "wrong": {"them":"them では接続詞がなく、2文がつながりません。","what":"what は先行詞がある形では使えません。","those":"those も接続の働きがありません。"},
+    "collocation": "most of which",
+    "translation": "その会社には12の支店があり、その大半は沿岸都市にあります。"
   },
   {
-    "id": "q094",
+    "id": "r083",
+    "category": "代名詞",
+    "level": 730,
+    "question": "If you need a calculator, there is ___ in the top drawer.",
+    "choices": ["one","it","some","them"],
+    "answer": "one",
+    "explanation": "不特定の calculator 1つを指すのは one です。",
+    "clue": "a calculator（不特定・単数）。",
+    "wrong": {"it":"it は特定の物を指します。","some":"some は複数か不可算名詞を指します。","them":"them は複数です。"},
+    "collocation": "one ＝ a ＋ 名詞",
+    "translation": "電卓が必要なら、一番上の引き出しに1つあります。"
+  },
+  {
+    "id": "r084",
+    "category": "代名詞",
+    "level": 600,
+    "question": "The clients brought ___ own laptops to the workshop.",
+    "choices": ["their","theirs","them","themselves"],
+    "answer": "their",
+    "explanation": "own の前は所有格です。",
+    "clue": "own laptops。",
+    "wrong": {"theirs":"theirs は後ろに名詞を置けません。","them":"目的格は名詞を修飾できません。","themselves":"再帰代名詞は名詞を修飾できません。"},
+    "collocation": "one's own ＋ 名詞",
+    "translation": "顧客はワークショップに自分のノートパソコンを持参しました。"
+  },
+  {
+    "id": "r085",
+    "category": "代名詞",
+    "level": 860,
+    "question": "Of the five proposals, one was accepted and ___ were sent back for revision.",
+    "choices": ["the others","others","another","the other"],
+    "answer": "the others",
+    "explanation": "残り全部（4つ）は the others です。",
+    "clue": "Of the five と one、複数の were。",
+    "wrong": {"others":"others は残りの一部を指し、全部とは限りません。","another":"another は単数です。","the other":"the other は単数（または後ろに名詞が必要）です。"},
+    "collocation": "one ... the others",
+    "translation": "5件の提案のうち1件が採用され、残りは修正のため戻されました。"
+  },
+  {
+    "id": "r086",
+    "category": "関係詞",
+    "level": 730,
+    "question": "The technician ___ repaired our copier will return next week.",
+    "choices": ["who","whom","whose","which"],
+    "answer": "who",
+    "explanation": "人が先行詞で、後ろに動詞があるので主格の who です。",
+    "clue": "The technician と直後の動詞 repaired。",
+    "wrong": {"whom":"whom は目的格です。","whose":"whose は後ろに名詞が必要です。","which":"which は人に使いません。"},
+    "collocation": "人 who V",
+    "translation": "コピー機を修理した技術者は来週また来ます。"
+  },
+  {
+    "id": "r087",
+    "category": "関係詞",
+    "level": 730,
+    "question": "The candidate ___ we interviewed on Monday has accepted our offer.",
+    "choices": ["whom","whose","which","what"],
+    "answer": "whom",
+    "explanation": "interviewed の目的語なので目的格の whom です。",
+    "clue": "we interviewed の後ろに目的語がない。",
+    "wrong": {"whose":"whose は後ろに名詞が必要です。","which":"which は人に使いません。","what":"what は先行詞を持ちません。"},
+    "collocation": "人 whom S V",
+    "translation": "月曜に面接した候補者は、内定を承諾しました。"
+  },
+  {
+    "id": "r088",
     "category": "関係詞",
     "level": 860,
-    "question": "The consultant explained ___ needs to be done before the product launch.",
-    "choices": ["what", "that", "who", "where"],
-    "answer": "what",
-    "explanation": "explained の目的語になり、同時に needs の主語にもなる語が必要です。先行詞を含む what（〜すること）が正解。",
-    "translation": "コンサルタントは、製品発売の前に何をする必要があるかを説明しました。"
+    "question": "The samples in the display case, ___ are not for sale, were made by local artists.",
+    "choices": ["which","that","what","whose"],
+    "answer": "which",
+    "explanation": "物が先行詞で、カンマの後の補足説明なので which です。",
+    "clue": "カンマと、直後の動詞 are。",
+    "wrong": {"that":"that はカンマの後の非制限用法に使えません。","what":"what は先行詞を持ちません。","whose":"whose の後ろには名詞が必要です。"},
+    "collocation": ", which V ,",
+    "translation": "陳列棚の見本は非売品で、地元の作家が作ったものです。"
   },
   {
-    "id": "q095",
+    "id": "r089",
+    "category": "関係詞",
+    "level": 860,
+    "question": "Ms. Roy, ___ department won the sales award, will give a short speech.",
+    "choices": ["whose","who","whom","of which"],
+    "answer": "whose",
+    "explanation": "「Royさんの部署」という所有なので whose です。",
+    "clue": "直後の名詞 department に冠詞がない。",
+    "wrong": {"who":"who の後ろには動詞が来ます。","whom":"whom は目的語の位置に使います。","of which":"of which は物を先行詞にし、冠詞 the が必要です。"},
+    "collocation": "whose ＋ 無冠詞名詞",
+    "translation": "部署が営業賞を受賞したRoyさんが、短いスピーチをします。"
+  },
+  {
+    "id": "r090",
+    "category": "関係詞",
+    "level": 730,
+    "question": "This is the warehouse ___ we store seasonal goods.",
+    "choices": ["where","which","what","whom"],
+    "answer": "where",
+    "explanation": "後ろが完全な文なので場所の関係副詞 where です。",
+    "clue": "we store seasonal goods は目的語まである完全な文。",
+    "wrong": {"which":"which の後ろは主語か目的語が欠けた文になります。","what":"what は先行詞を持ちません。","whom":"whom は人の目的格です。"},
+    "collocation": "場所 where S V",
+    "translation": "ここは季節商品を保管する倉庫です。"
+  },
+  {
+    "id": "r091",
+    "category": "関係詞",
+    "level": 860,
+    "question": "___ is responsible for locking the office should check all the windows.",
+    "choices": ["Whoever","Anyone","Who","Those who"],
+    "answer": "Whoever",
+    "explanation": "「〜する人は誰でも」で、先行詞を含む Whoever です。",
+    "clue": "動詞が is と should check の2つあり、先行詞がない。",
+    "wrong": {"Anyone":"Anyone は関係詞を含まないので、2つの動詞を結べません。","Who":"Who は疑問詞で、平叙文の主語節としてこの意味になりません。","Those who":"Those who の後ろは複数形の are になります。"},
+    "collocation": "whoever V（〜する人は誰でも）",
+    "translation": "事務所の施錠担当者は、すべての窓を確認してください。"
+  },
+  {
+    "id": "r092",
+    "category": "関係詞",
+    "level": 860,
+    "question": "The rate at ___ orders are processed has doubled this year.",
+    "choices": ["which","that","what","where"],
+    "answer": "which",
+    "explanation": "前置詞の後ろで rate を指すので which です。",
+    "clue": "at ___ という前置詞＋関係詞。",
+    "wrong": {"that":"that は前置詞の直後に置けません。","what":"what は先行詞 The rate があるので使えません。","where":"at where という形はありません。"},
+    "collocation": "the rate at which",
+    "translation": "注文の処理速度は今年2倍になりました。"
+  },
+  {
+    "id": "r093",
     "category": "不定詞・動名詞・分詞",
     "level": 600,
-    "question": "Thank you for ___ our online store.",
-    "choices": ["visiting", "visit", "visited", "to visit"],
-    "answer": "visiting",
-    "explanation": "前置詞 for の後ろに動詞を置くときは動名詞（-ing）にします。",
-    "translation": "当オンラインストアにお越しいただきありがとうございます。"
+    "question": "The staff are used to ___ several phone calls at once.",
+    "choices": ["handling","handle","handled","be handling"],
+    "answer": "handling",
+    "explanation": "be used to の to は前置詞なので動名詞です。",
+    "clue": "are used to（慣れている）。",
+    "wrong": {"handle":"原形にすると used to（以前〜した）と混同した形です。","handled":"過去分詞は目的語を取れません。","be handling":"前置詞の後ろに原形 be は置けません。"},
+    "collocation": "be used to -ing（〜に慣れている）",
+    "translation": "職員は一度に複数の電話に対応することに慣れています。"
   },
   {
-    "id": "q096",
+    "id": "r094",
     "category": "不定詞・動名詞・分詞",
     "level": 600,
-    "question": "We decided ___ the meeting until Friday.",
-    "choices": ["to postpone", "postponing", "postpone", "postponed"],
-    "answer": "to postpone",
-    "explanation": "decide は to 不定詞を目的語にとります。decide to do で「〜することに決める」。",
-    "translation": "私たちは会議を金曜日まで延期することに決めました。"
+    "question": "The manager asked us ___ the report before the end of the day.",
+    "choices": ["to finish","finishing","finish","finished"],
+    "answer": "to finish",
+    "explanation": "ask 人 to do の形です。",
+    "clue": "asked us の後ろ。",
+    "wrong": {"finishing":"ask は動名詞を取りません。","finish":"原形は make や let の後ろで使います。","finished":"過去分詞では us が「仕上げられる」意味になります。"},
+    "collocation": "ask A to do",
+    "translation": "部長は私たちに、その日のうちに報告書を仕上げるよう頼みました。"
   },
   {
-    "id": "q097",
+    "id": "r095",
     "category": "不定詞・動名詞・分詞",
     "level": 730,
-    "question": "The manager is considering ___ a larger office near the station.",
-    "choices": ["renting", "to rent", "rent", "rented"],
-    "answer": "renting",
-    "explanation": "consider（検討する）は動名詞を目的語にとります。avoid、finish、suggest なども同じ仲間です。",
-    "translation": "部長は駅の近くにより広いオフィスを借りることを検討しています。"
+    "question": "Upgrading the software will enable employees ___ files more securely.",
+    "choices": ["to share","sharing","share","shared"],
+    "answer": "to share",
+    "explanation": "enable 人 to do の形です。",
+    "clue": "enable ＋ 人。",
+    "wrong": {"sharing":"enable は「人＋動名詞」を取りません。","share":"原形不定詞も取りません。","shared":"過去分詞では意味が通りません。"},
+    "collocation": "enable A to do",
+    "translation": "ソフトを更新すると、社員はより安全にファイルを共有できます。"
   },
   {
-    "id": "q098",
-    "category": "不定詞・動名詞・分詞",
-    "level": 730,
-    "question": "The documents ___ to this e-mail must be signed and returned.",
-    "choices": ["attached", "attaching", "attach", "attaches"],
-    "answer": "attached",
-    "explanation": "書類は「添付される」側なので、受け身の意味を持つ過去分詞 attached が後ろから documents を修飾します。文の動詞は must be です。",
-    "translation": "このメールに添付された書類は、署名して返送しなければなりません。"
-  },
-  {
-    "id": "q099",
-    "category": "不定詞・動名詞・分詞",
-    "level": 730,
-    "question": "We look forward to ___ with your company again.",
-    "choices": ["working", "work", "worked", "be working"],
-    "answer": "working",
-    "explanation": "look forward to の to は前置詞なので、後ろは動名詞です。to の後ろだからと原形を選ばないこと。",
-    "translation": "貴社と再びお仕事ができることを楽しみにしております。"
-  },
-  {
-    "id": "q100",
+    "id": "r096",
     "category": "不定詞・動名詞・分詞",
     "level": 860,
-    "question": "___ in 1952, the bakery is one of the oldest in the city.",
-    "choices": ["Founded", "Founding", "Found", "To found"],
-    "answer": "Founded",
-    "explanation": "found（設立する）の過去分詞 founded で始まる分詞構文です。主語 the bakery は「設立された」側なので過去分詞になります。",
-    "translation": "1952年に設立されたそのパン屋は、市内で最も古い店の1つです。"
+    "question": "___ all the applications, the panel selected three finalists.",
+    "choices": ["Having reviewed","Reviewed","To have been reviewed","Having been reviewed"],
+    "answer": "Having reviewed",
+    "explanation": "主語 the panel が「目を通した」後で選んだので、完了形の分詞構文です。",
+    "clue": "後ろの目的語 all the applications と主節の主語 the panel。",
+    "wrong": {"Reviewed":"過去分詞は受け身で、panel が審査される意味になります。","To have been reviewed":"受け身の不定詞で、目的語を取れません。","Having been reviewed":"受け身なので目的語を取れません。"},
+    "collocation": "Having p.p., S V",
+    "translation": "すべての応募書類に目を通した後、審査員は最終候補3人を選びました。"
+  },
+  {
+    "id": "r097",
+    "category": "不定詞・動名詞・分詞",
+    "level": 860,
+    "question": "___ in simple language, the manual is easy for new users to follow.",
+    "choices": ["Written","Writing","Having written","To write"],
+    "answer": "Written",
+    "explanation": "主語 the manual は「書かれた」側なので過去分詞です。",
+    "clue": "主節の主語 the manual との受け身の関係。",
+    "wrong": {"Writing":"現在分詞は manual が書く意味になります。","Having written":"完了の能動形で、目的語がありません。","To write":"不定詞「書くためには」では意味がつながりません。"},
+    "collocation": "Written in 〜（〜で書かれているので）",
+    "translation": "平易な言葉で書かれているので、その説明書は初心者にも分かりやすいです。"
+  },
+  {
+    "id": "r098",
+    "category": "不定詞・動名詞・分詞",
+    "level": 730,
+    "question": "The company avoided ___ staff by reducing other expenses.",
+    "choices": ["laying off","to lay off","lay off","laid off"],
+    "answer": "laying off",
+    "explanation": "avoid は動名詞を目的語にします。",
+    "clue": "avoided の後ろ。",
+    "wrong": {"to lay off":"avoid は to 不定詞を取りません。","lay off":"動詞の原形は目的語になれません。","laid off":"過去分詞も目的語になれません。"},
+    "collocation": "avoid -ing",
+    "translation": "会社は他の経費を削り、人員削減を避けました。"
+  },
+  {
+    "id": "r099",
+    "category": "不定詞・動名詞・分詞",
+    "level": 860,
+    "question": "With the deadline ___, the team decided to work over the weekend.",
+    "choices": ["approaching","approached","approach","to be approached"],
+    "answer": "approaching",
+    "explanation": "with A -ing で「Aが〜している状況で」。締め切りは近づく側です。",
+    "clue": "With ＋ 名詞 ＋ 空所。",
+    "wrong": {"approached":"過去分詞だと締め切りが「近づかれる」意味になります。","approach":"原形はこの形に使えません。","to be approached":"受け身の不定詞は意味が合いません。"},
+    "collocation": "with the deadline approaching",
+    "translation": "締め切りが迫る中、チームは週末も働くことにしました。"
+  },
+  {
+    "id": "r100",
+    "category": "不定詞・動名詞・分詞",
+    "level": 730,
+    "question": "Ms. Lin is one of the few employees ___ to approve large purchases.",
+    "choices": ["authorized","authorizing","authorize","authorization"],
+    "answer": "authorized",
+    "explanation": "「権限を与えられた社員」なので過去分詞です。",
+    "clue": "employees の後ろから修飾し、後ろに to 不定詞。",
+    "wrong": {"authorizing":"現在分詞は社員が誰かに権限を与える意味になります。","authorize":"原形は名詞を後ろから修飾できません。","authorization":"名詞を並べて置けません。"},
+    "collocation": "be authorized to do",
+    "translation": "Linさんは高額な購入を承認する権限を持つ数少ない社員の一人です。"
   }
 ]
 </script>
@@ -1551,7 +1857,7 @@ function h(tag, props, ...children) {
     else if (v === true) el.setAttribute(k, "");
     else if (v !== false && v != null) el.setAttribute(k, v);
   }
-  el.append(...children.flat().filter(c => c != null && c !== false));
+  el.append(...children.flat(Infinity).filter(c => c != null && c !== false));
   return el;
 }
 function shuffle(list) {
@@ -1624,7 +1930,16 @@ const groupsOf = mode => [...new Set(MODES[mode].list.map(x => x[MODES[mode].gro
    days : 日付ごとの回答数
    stars: 自分で「苦手」に入れた単語・熟語    notes: 単語・熟語につけたメモ
      backupAt: 最後にバックアップした日時           */
-const emptyState = () => ({ items: {}, log: [], days: {}, stars: {}, notes: {}, backupAt: 0 });
+// 記録の形式の版。2 = 問題の難易度を付け直した版
+const DATA_VERSION = 2;
+// 古い記録を今の形式にする。古い難易度で記録した推定スコア用の回答は oldLog に残して使わない
+function migrate(s) {
+  const out = { ...emptyState(), ...s };
+  if (!s.v) { out.oldLog = out.log; out.log = []; }
+  out.v = DATA_VERSION;
+  return out;
+}
+const emptyState = () => ({ v: DATA_VERSION,  items: {}, log: [], days: {}, stars: {}, notes: {}, backupAt: 0 });
 const isObj = x => !!x && typeof x === "object" && !Array.isArray(x);
 const isNum = x => Number.isFinite(x);
 function isValidState(s) {
@@ -1636,7 +1951,7 @@ function isValidState(s) {
 function load() {
   try {
     const s = JSON.parse(localStorage.getItem(STORAGE_KEY));
-    if (isValidState(s)) return { ...emptyState(), ...s };
+    if (isValidState(s)) return migrate(s);
   } catch (e) { /* 読めないときは空の状態から始める */ }
   return emptyState();
 }
@@ -1671,7 +1986,7 @@ async function restore(file) {
   }
   const count = s => Object.values(s.days).reduce((a, d) => a + d.n, 0);
   if (!confirm(`今の履歴（${count(state)}回答）を、バックアップの履歴（${count(data.state)}回答）に置き換えます。よろしいですか？`)) return;
-  state = { ...emptyState(), ...data.state };
+  state = migrate(data.state);
   session.q = newSession();
   session.w = newSession();
   session.i = newSession();
@@ -1826,6 +2141,18 @@ function goNext(mode) {
   window.scrollTo(0, 0);
 }
 
+// Part 5の解説：正解の理由 → 手がかり → ほかの選択肢 → コロケーション → 訳
+function explanationOf(it) {
+  const part = (title, body) => body && [h("h3", {}, title), body];
+  return [
+    part("正解の理由", h("p", {}, h("b", { lang: "en" }, it.answer), "：" + (it.explanation || ""))),
+    part("文中の手がかり", it.clue && h("p", {}, it.clue)),
+    part("ほかの選択肢がダメな理由", it.wrong && h("ul", { class: "wrong" },
+      Object.entries(it.wrong).map(([c, why]) => h("li", {}, h("b", { lang: "en" }, c), "：" + why)))),
+    part("覚えたい形", it.collocation && h("p", {}, it.collocation)),
+    it.translation && h("p", { class: "sub" }, "訳: " + it.translation)];
+}
+
 /* ---------- 画面：問題演習・単語 ---------- */
 function quizView(mode) {
   const m = MODES[mode], s = session[mode];
@@ -1870,7 +2197,7 @@ function quizView(mode) {
       h("div", { class: "panel", role: "status" },
         h("div", { class: "verdict " + (correct ? "ok" : "ng") }, correct ? "○ 正解" : "× 不正解"),
         mode === "q"
-          ? [h("p", {}, it.explanation || ""), it.translation && h("p", { class: "sub" }, "訳: " + it.translation)]
+          ? explanationOf(it)
           : [h("p", {}, `${it.word} … ${it.meaning}`),
              it.example && h("p", {}, h("span", { lang: "en" }, it.example), h("br"), h("span", { class: "sub" }, it.exampleJa || "")),
              missed && h("p", { class: "sub" }, `選んだ「${missed.meaning}」は ${missed.word} です。`)],
@@ -2049,7 +2376,7 @@ function statsView() {
            h("b", { style: `left:${pos(est.score)}` }),
            LEVELS.map(l => h("span", { style: `left:${pos(l)}` }, l))),
          h("p", {}, `直近${log.length}回答の正答率: ${pct(log.filter(a => a.ok).length, log.length)}%`)]
-      : h("p", {}, `あと${SCORE_MIN - log.length}問、問題演習に答えると表示されます。`),
+      : h("p", {}, `あと${SCORE_MIN - log.length}問、問題演習に答えると表示されます。${state.oldLog && state.oldLog.length ? "問題の難易度を付け直したため、推定スコアは計算し直しになります（回答数や連続日数はそのままです）。" : ""}`),
     h("p", { class: "sub", style: "margin:0" },
       `Part 5形式の直近${SCORE_WINDOW}回答までの正誤と難易度から計算した、このアプリ独自の目安です。リスニングや長文読解は含まれず、実際のTOEICのスコアを保証するものではありません。同じ日の解き直しは計算に含めません。`));
 
