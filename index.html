@@ -1869,29 +1869,6 @@ const BACKUP_DAYS = 7;      // 前回のバックアップから何日たった�
 const LEVELS = [600, 730, 860];
 const STORAGE_KEY = "toeic-note-v1";
 
-// 意味が近く、同じ問題の選択肢に並ぶと紛らわしい単語の組
-const SIMILAR_WORDS = [
-  "join participate attend", "supervise oversee", "inspect verify confirm evaluate", "immediately quickly",
-  "recommend commend", "vendor supplier", "candidate applicant", "revenue proceeds", "recent previous",
-  "usually frequently consistently", "mandatory necessary imperative", "temporary tentative preliminary",
-  "distribute allocate assign deliver provide", "cancel terminate", "increase enhance expand",
-  "complimentary affordable exempt", "resign retire", "announce notify contact explain",
-  "streamline facilitate expedite", "vacant empty available", "qualification experience expertise",
-  "broken defective", "advertisement brochure", "successful outstanding", "reimburse return",
-  "venue premises", "feedback testimonial", "maintenance repair renovation", "shipment delivery",
-  "customer clientele", "exceed surpass", "convenient available versatile", "require solicit",
-  "headquarters branch department", "carefully thoroughly", "reliable valid", "complete compile",
-  "recently currently", "expense invoice receipt estimate", "eligible available", "policy compliance",
-  "prospective upcoming", "employee colleague", "significantly thoroughly relatively"
-].map(s => s.split(" ")).concat([
-  ["be able to", "be capable of", "be good at"], ["be responsible for", "be in charge of", "be accountable for", "be involved in"],
-  ["be famous for", "be known as"], ["be likely to", "be ready for"], ["put off", "call off"], ["take part in", "sign up for", "apply for"],
-  ["carry out", "deal with", "embark on"], ["look for", "look into", "follow up on"], ["because of", "by means of"],
-  ["in case of", "in the event of"], ["instead of", "in lieu of", "on behalf of"], ["according to", "in accordance with", "with regard to"],
-  ["on time", "in time for", "ahead of schedule"], ["in advance", "prior to", "ahead of schedule"], ["give up", "phase out", "step down", "call off"],
-  ["set up", "draw up"], ["next to", "in front of"], ["be aware of", "be accustomed to"], ["be subject to", "be entitled to"]
-]);
-
 /* ---------- 小さな道具 ---------- */
 const $ = s => document.querySelector(s);
 
@@ -2145,14 +2122,15 @@ function pick(mode) {
 const newSession = () => ({ group: "", level: 0, weak: false, recent: [], current: null, n: 0, ok: 0 });
 const session = { q: newSession(), w: newSession(), i: newSession() };
 
+// クイズの選択肢には主な意味（； より前）だけを出す
+const mainMeaning = w => w.meaning.split("；")[0];
+// 誤答は、その語と紛らわしい語（near）の意味。near がない語は同じ品詞から選ぶ
 function wordChoices(mode, item) {
   const { list, group } = MODES[mode];
-  const similar = SIMILAR_WORDS.filter(g => g.includes(item.word)).flat();
-  const usable = list.filter(w => w.meaning !== item.meaning && !similar.includes(w.word));
-  const ordered = [...shuffle(usable.filter(w => w[group] === item[group])), ...shuffle(usable.filter(w => w[group] !== item[group]))];
-  const texts = [item.meaning];
-  for (const w of ordered) if (texts.length < 4 && !texts.includes(w.meaning)) texts.push(w.meaning);
-  return texts;
+  const texts = [mainMeaning(item), ...Object.values(item.near || {})];
+  const others = shuffle(list.filter(w => w !== item && w[group] === item[group]));
+  for (const w of others) if (texts.length < 4 && !texts.includes(mainMeaning(w))) texts.push(mainMeaning(w));
+  return texts.slice(0, 4);
 }
 
 function nextQuestion(mode) {
@@ -2162,7 +2140,7 @@ function nextQuestion(mode) {
   s.current = {
     ...p,
     choices: shuffle(mode === "q" ? p.item.choices : wordChoices(mode, p.item)),
-    answer: mode === "q" ? p.item.answer : p.item.meaning,
+    answer: mode === "q" ? p.item.answer : mainMeaning(p.item),
     chosen: null, nextText: ""
   };
 }
@@ -2187,6 +2165,12 @@ function goNext(mode) {
   nextQuestion(mode);
   render();
   window.scrollTo(0, 0);
+}
+
+// 単語・熟語の解説：ほかの選択肢が、どの語の意味だったか
+function nearList(it, chosen) {
+  return it.near && [h("h3", {}, "まぎらわしい語（ほかの選択肢）"), h("ul", { class: "wrong" },
+    Object.entries(it.near).map(([word, ja]) => h("li", {}, h("b", { lang: "en" }, word), "：" + ja + (ja === chosen ? "（あなたが選んだ意味）" : ""))))];
 }
 
 // Part 5の解説：正解の理由 → 手がかり → ほかの選択肢 → コロケーション → 訳
@@ -2240,7 +2224,6 @@ function quizView(mode) {
 
   let feedback = null;
   if (done) {
-    const missed = mode !== "q" && !correct && m.list.find(w => w.meaning === c.chosen);
     feedback = h("div", { class: "feedback" },
       h("div", { class: "panel", role: "status" },
         h("div", { class: "verdict " + (correct ? "ok" : "ng") }, correct ? "○ 正解" : "× 不正解"),
@@ -2249,7 +2232,7 @@ function quizView(mode) {
           : [h("p", {}, `${it.word} … ${it.meaning}`),
              wordInfo(it),
              it.example && h("p", {}, h("span", { lang: "en" }, it.example), h("br"), h("span", { class: "sub" }, it.exampleJa || "")),
-             missed && h("p", { class: "sub" }, `選んだ「${missed.meaning}」は ${missed.word} です。`)],
+             nearList(it, c.chosen)],
         mode !== "q" && toolBar(it, { sound: false }),
         h("p", { class: "sub" }, c.nextText)),
       h("button", { class: "primary next", onclick: () => goNext(mode) }, "次の問題へ"));
