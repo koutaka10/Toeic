@@ -1,0 +1,1885 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<title>TOEIC 学習ノート</title>
+<!--
+  このファイルの構成
+    ① デザイン（CSS）
+    ② 問題データ（JSON） … 「② 問題データ」で検索。問題を追加する場所
+    ③ 単語データ（JSON） … 「③ 単語データ」で検索。単語を追加する場所
+    ④ プログラム（JavaScript）
+-->
+
+<!-- ==================== ① デザイン（CSS） ==================== -->
+<style>
+:root {
+  --bg: #14181d; --panel: #1d232a; --panel2: #272f38; --line: #3a444f;
+  --text: #ecebe4; --sub: #a9b2bb;
+  --accent: #ecc65c; --on-accent: #231c06;
+  --good: #5cc79a; --bad: #f28779; --bar: #3987e5;
+  --nav-h: 60px;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body {
+  margin: 0; background: var(--bg); color: var(--text); line-height: 1.7;
+  font-family: "Hiragino Sans", "Yu Gothic UI", "Noto Sans JP", Meiryo, system-ui, sans-serif;
+  padding-bottom: calc(var(--nav-h) + env(safe-area-inset-bottom) + 24px);
+}
+main { max-width: 720px; margin: 0 auto; padding: 20px 16px; }
+h1 { font-size: 1.4rem; margin: 0 0 16px; line-height: 1.4; }
+h2 { font-size: 1.05rem; margin: 32px 0 12px; }
+p { margin: 0 0 12px; }
+.sub { color: var(--sub); font-size: .875rem; }
+button, select { font: inherit; color: inherit; }
+button { cursor: pointer; }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+
+nav {
+  position: fixed; inset: auto 0 0; z-index: 5; display: flex; justify-content: center;
+  background: var(--panel); border-top: 1px solid var(--line);
+  padding-bottom: env(safe-area-inset-bottom);
+}
+nav button {
+  flex: 1; max-width: 180px; height: var(--nav-h); background: none; border: 0;
+  border-top: 3px solid transparent; color: var(--sub); font-size: .9rem;
+}
+nav button[aria-current] { color: var(--accent); border-top-color: var(--accent); font-weight: 700; }
+
+.panel { background: var(--panel); border-radius: 12px; padding: 18px; }
+.primary, .secondary { min-height: 48px; padding: 10px 20px; border-radius: 10px; font-weight: 700; }
+.primary { background: var(--accent); color: var(--on-accent); border: 0; }
+.secondary { background: none; border: 1px solid var(--line); font-weight: 400; }
+.banner { background: #4a2622; border-radius: 10px; padding: 14px 16px; margin-bottom: 16px; white-space: pre-wrap; }
+
+/* ホーム・分析の数字 */
+.stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.stats div { background: var(--panel); border-radius: 12px; padding: 12px; }
+.stats b { display: block; font-size: 1.6rem; line-height: 1.3; }
+.stats span { color: var(--sub); font-size: .8rem; }
+.start { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; margin-top: 12px; }
+.start > div { flex: 1 1 240px; }
+.start h2 { margin: 0 0 2px; }
+.start p { margin: 0; }
+
+/* 出題画面 */
+.filters { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 16px; }
+.filters label { flex: 1 1 140px; font-size: .8rem; color: var(--sub); }
+.filters select {
+  display: block; width: 100%; height: 44px; padding: 0 10px; font-size: 16px; color: var(--text);
+  background: var(--panel); border: 1px solid var(--line); border-radius: 8px;
+}
+.meta { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: .85rem; color: var(--sub); margin-bottom: 12px; }
+.meta .why { color: var(--accent); }
+.meta .tally { margin-left: auto; }
+.sentence { font-family: Georgia, "Times New Roman", serif; font-size: 1.3rem; line-height: 1.65; margin: 0 0 20px; overflow-wrap: anywhere; }
+.word { font-size: 2.1rem; line-height: 1.3; }
+.blank { display: inline-block; min-width: 4.5em; border-bottom: 2px solid var(--accent); text-align: center; line-height: 1.3; }
+.choices { display: grid; gap: 10px; }
+.choice {
+  display: flex; align-items: center; gap: 14px; width: 100%; min-height: 54px; padding: 8px 14px;
+  text-align: left; background: var(--panel); border: 1px solid var(--line); border-radius: 10px;
+}
+.choice .txt { flex: 1; min-width: 0; overflow-wrap: anywhere; font-size: 1.05rem; }
+/* 記号はマークシートの楕円をイメージ */
+.oval {
+  flex: none; width: 24px; height: 34px; border: 1.5px solid var(--sub); border-radius: 50%;
+  display: grid; place-items: center; font-size: .8rem; color: var(--sub);
+}
+.choice:not(:disabled):hover { border-color: var(--accent); }
+.choice:disabled { cursor: default; color: var(--sub); }
+.choice.ok { border-color: var(--good); color: var(--text); }
+.choice.ng { border-color: var(--bad); color: var(--text); }
+.ok .oval { background: var(--good); border-color: var(--good); color: #0c2419; font-weight: 700; }
+.ng .oval { background: var(--bad); border-color: var(--bad); color: #35100b; font-weight: 700; }
+.ok .mark { color: var(--good); } .ng .mark { color: var(--bad); }
+.mark { font-size: .85rem; }
+.feedback { margin-top: 16px; scroll-margin: 12px 0 calc(var(--nav-h) + env(safe-area-inset-bottom) + 10px); }
+.verdict { font-size: 1.2rem; font-weight: 700; margin-bottom: 8px; }
+.verdict.ok { color: var(--good); } .verdict.ng { color: var(--bad); }
+.feedback .panel > :last-child { margin-bottom: 0; }
+.next { position: sticky; bottom: calc(var(--nav-h) + env(safe-area-inset-bottom) + 10px); width: 100%; margin-top: 14px; box-shadow: 0 0 0 8px var(--bg); }
+
+/* 分析画面 */
+.score { font-size: 3rem; font-weight: 700; line-height: 1.2; }
+.scale { position: relative; height: 12px; background: var(--panel2); border-radius: 6px; margin: 16px 0 30px; }
+.scale i { position: absolute; top: 0; height: 100%; background: #7d6a35; border-radius: 6px; }
+.scale b { position: absolute; top: -4px; width: 20px; height: 20px; margin-left: -10px; border-radius: 50%; background: var(--accent); border: 3px solid var(--panel); }
+.scale span { position: absolute; top: 18px; transform: translateX(-50%); font-size: .75rem; color: var(--sub); }
+.scale span::before { content: ""; position: absolute; left: 50%; top: -18px; height: 12px; border-left: 1px solid var(--sub); }
+.bars { display: grid; gap: 14px; }
+.bar-row { display: grid; grid-template-columns: 1fr auto; gap: 4px 12px; font-size: .92rem; }
+.bar-row .num { color: var(--sub); font-variant-numeric: tabular-nums; }
+.bar-row .num b { color: var(--text); }
+.track { grid-column: 1 / -1; height: 12px; background: var(--panel2); border-radius: 0 4px 4px 0; }
+.fill { height: 100%; background: var(--bar); border-radius: 0 4px 4px 0; }
+.weak { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; justify-content: space-between; margin-bottom: 18px; }
+.weak p { margin: 0; }
+.danger { margin-top: 32px; }
+.actions { display: flex; flex-wrap: wrap; gap: 10px; }
+
+/* 苦手単語 */
+.star { min-width: 44px; min-height: 44px; padding: 4px 10px; background: none; border: 1px solid var(--line); border-radius: 10px; color: var(--sub); font-size: .85rem; }
+.star[aria-pressed="true"] { color: var(--accent); border-color: var(--accent); }
+.word-list { list-style: none; margin: 16px 0 0; padding: 0; }
+.word-list li { display: flex; align-items: center; gap: 12px; padding: 12px 0; border-top: 1px solid var(--line); }
+.word-list li > div { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.word-list b { font-family: Georgia, "Times New Roman", serif; font-size: 1.15rem; }
+</style>
+</head>
+<body>
+<main>
+  <div id="banner" class="banner" role="alert" hidden></div>
+  <div id="view"></div>
+</main>
+<nav aria-label="画面の切り替え">
+  <button data-tab="home">ホーム</button>
+  <button data-tab="q">問題演習</button>
+  <button data-tab="w">単語</button>
+  <button data-tab="weak">苦手</button>
+  <button data-tab="stats">分析</button>
+</nav>
+
+<!-- ==================== ② 問題データ（JSON） ====================
+  問題を追加するには：
+    1. いちばん最後の問題の } の後ろに , （カンマ）を付ける
+    2. その下に { ... } を1つコピーして貼り付け、中身を書き換える
+  各項目の意味：
+    id          … ほかと重ならない番号（例 "q101"）。学習履歴と結び付くので、あとから変えない
+    category    … カテゴリ。新しい名前を書けば、自動で画面にも追加される
+    level       … 難易度。600 / 730 / 860 のどれか（" " で囲まない）
+    question    … 問題文。空所は ___ （アンダーバー3つ）
+    choices     … 選択肢4つ（表示順は毎回シャッフルされる）
+    answer      … 正解。choices の中の1つと同じつづりで書く
+    explanation … 解説
+    translation … 問題文の日本語訳
+  注意：最後の問題の } の後ろにはカンマを付けない。文中で " を使うときは \" と書く。
+================================================================= -->
+<script type="application/json" id="question-data">
+[
+  {
+    "id": "q001",
+    "category": "品詞",
+    "level": 600,
+    "question": "The new manager gave a very ___ presentation at the monthly meeting.",
+    "choices": ["impressive", "impress", "impressively", "impression"],
+    "answer": "impressive",
+    "explanation": "空所は very に修飾され、名詞 presentation を説明する位置です。名詞を修飾するのは形容詞なので impressive（印象的な）が正解。",
+    "translation": "新しい部長は月例会議でとても印象的なプレゼンをしました。"
+  },
+  {
+    "id": "q002",
+    "category": "品詞",
+    "level": 600,
+    "question": "Please read the instructions ___ before installing the printer.",
+    "choices": ["carefully", "careful", "care", "caring"],
+    "answer": "carefully",
+    "explanation": "動詞 read を「どのように読むか」と説明するのは副詞です。副詞は -ly で終わることが多く、carefully（注意深く）が正解。",
+    "translation": "プリンターを設置する前に、説明書を注意深く読んでください。"
+  },
+  {
+    "id": "q003",
+    "category": "品詞",
+    "level": 600,
+    "question": "The company's ___ to open a branch in Osaka surprised many employees.",
+    "choices": ["decision", "decide", "decisive", "decidedly"],
+    "answer": "decision",
+    "explanation": "所有格 company's の後ろで、文の主語になる名詞が必要です。decision to do で「〜するという決定」。",
+    "translation": "大阪に支店を開くという会社の決定は、多くの社員を驚かせました。"
+  },
+  {
+    "id": "q004",
+    "category": "品詞",
+    "level": 600,
+    "question": "All visitors must show ___ at the front desk.",
+    "choices": ["identification", "identify", "identifiable", "identified"],
+    "answer": "identification",
+    "explanation": "動詞 show の目的語になる名詞が必要です。identification は「身分証明書」という意味でよく出ます。",
+    "translation": "来訪者は全員、受付で身分証明書を提示しなければなりません。"
+  },
+  {
+    "id": "q005",
+    "category": "品詞",
+    "level": 600,
+    "question": "Sales have increased ___ since the new advertisement was released.",
+    "choices": ["steadily", "steady", "steadiness", "steadied"],
+    "answer": "steadily",
+    "explanation": "動詞 have increased（増加した）を修飾する副詞が必要です。steadily は「着実に」。",
+    "translation": "新しい広告が公開されて以来、売上は着実に伸びています。"
+  },
+  {
+    "id": "q006",
+    "category": "品詞",
+    "level": 730,
+    "question": "The technician's quick ___ to the power failure prevented further damage.",
+    "choices": ["response", "respond", "responsive", "responsively"],
+    "answer": "response",
+    "explanation": "形容詞 quick の後ろで主語の中心になる名詞が必要です。response to 〜 で「〜への対応」。",
+    "translation": "停電に対する技術者の迅速な対応が、さらなる被害を防ぎました。"
+  },
+  {
+    "id": "q007",
+    "category": "品詞",
+    "level": 730,
+    "question": "The revised schedule will allow us to use the meeting rooms more ___.",
+    "choices": ["efficiently", "efficient", "efficiency", "efficiencies"],
+    "answer": "efficiently",
+    "explanation": "動詞 use を修飾する副詞が必要です。more efficiently で「より効率的に」。目的語 the meeting rooms はすでにあるので名詞は入りません。",
+    "translation": "改訂された予定表により、会議室をより効率的に使えるようになります。"
+  },
+  {
+    "id": "q008",
+    "category": "品詞",
+    "level": 730,
+    "question": "The hotel is ___ located within walking distance of the convention center.",
+    "choices": ["conveniently", "convenient", "convenience", "conveniences"],
+    "answer": "conveniently",
+    "explanation": "is located の間に入り、located を修飾するのは副詞です。conveniently located（便利な場所にある）は頻出の組み合わせ。",
+    "translation": "そのホテルは会議場から徒歩圏内の便利な場所にあります。"
+  },
+  {
+    "id": "q009",
+    "category": "品詞",
+    "level": 730,
+    "question": "Employees are encouraged to offer ___ suggestions during the weekly review.",
+    "choices": ["constructive", "construct", "constructively", "constructs"],
+    "answer": "constructive",
+    "explanation": "名詞 suggestions を修飾する形容詞が必要です。constructive は「建設的な」。",
+    "translation": "社員は週次の振り返りで建設的な提案をするよう奨励されています。"
+  },
+  {
+    "id": "q010",
+    "category": "品詞",
+    "level": 730,
+    "question": "After months of negotiation, the two firms finally reached an ___.",
+    "choices": ["agreement", "agree", "agreeable", "agreeably"],
+    "answer": "agreement",
+    "explanation": "冠詞 an の後ろで文が終わっているので名詞が必要です。reach an agreement で「合意に達する」。",
+    "translation": "数か月の交渉の末、両社はついに合意に達しました。"
+  },
+  {
+    "id": "q011",
+    "category": "品詞",
+    "level": 730,
+    "question": "Demand for electric delivery vans is expected to grow ___ next year.",
+    "choices": ["considerably", "considerable", "consider", "consideration"],
+    "answer": "considerably",
+    "explanation": "自動詞 grow（増える）を修飾する副詞が必要です。considerably は「かなり」で、増減を表す動詞とよく使われます。",
+    "translation": "電気配送車の需要は来年かなり伸びると見込まれています。"
+  },
+  {
+    "id": "q012",
+    "category": "品詞",
+    "level": 730,
+    "question": "The software update makes the application far more ___ than the previous version.",
+    "choices": ["reliable", "reliably", "rely", "reliability"],
+    "answer": "reliable",
+    "explanation": "make + 目的語 + 形容詞で「〜を…にする」。目的語 the application の状態を説明する形容詞 reliable（信頼できる）が正解。",
+    "translation": "そのソフトウェア更新により、アプリは前のバージョンよりはるかに信頼できるものになります。"
+  },
+  {
+    "id": "q013",
+    "category": "品詞",
+    "level": 600,
+    "question": "The museum offers ___ admission to children under six.",
+    "choices": ["free", "freely", "freedom", "freed"],
+    "answer": "free",
+    "explanation": "名詞 admission（入場）を修飾する形容詞が必要です。free admission で「入場無料」。",
+    "translation": "その美術館は6歳未満の子どもの入場を無料にしています。"
+  },
+  {
+    "id": "q014",
+    "category": "品詞",
+    "level": 730,
+    "question": "The architect submitted a ___ plan for the renovation of the lobby.",
+    "choices": ["detailed", "detail", "details", "detailing"],
+    "answer": "detailed",
+    "explanation": "冠詞 a と名詞 plan の間なので形容詞が入ります。detailed は「詳細な」という意味の形容詞。",
+    "translation": "建築家はロビー改装の詳細な計画書を提出しました。"
+  },
+  {
+    "id": "q015",
+    "category": "品詞",
+    "level": 860,
+    "question": "The committee was ___ in its support for the merger, with no member voting against it.",
+    "choices": ["unanimous", "unanimously", "unanimity", "unanimities"],
+    "answer": "unanimous",
+    "explanation": "be動詞 was の後ろで主語の状態を説明する形容詞が必要です。unanimous は「全員一致の」。後半の「反対者なし」もヒントです。",
+    "translation": "委員会は全会一致で合併を支持し、反対票を投じた委員はいませんでした。"
+  },
+  {
+    "id": "q016",
+    "category": "品詞",
+    "level": 860,
+    "question": "The board praised Mr. Cole for handling the merger with remarkable ___.",
+    "choices": ["discretion", "discreet", "discreetly", "discretionary"],
+    "answer": "discretion",
+    "explanation": "形容詞 remarkable の後ろで、前置詞 with の目的語になる名詞が必要です。discretion は「慎重さ、分別」。",
+    "translation": "取締役会は、Cole氏が合併を非常に慎重に進めたことを称賛しました。"
+  },
+  {
+    "id": "q017",
+    "category": "品詞",
+    "level": 860,
+    "question": "Because the two proposals were ___ different, the directors needed more time to compare them.",
+    "choices": ["substantially", "substantial", "substance", "substantiate"],
+    "answer": "substantially",
+    "explanation": "形容詞 different を修飾するのは副詞です。substantially は「大幅に、実質的に」。",
+    "translation": "2つの提案は大きく異なっていたため、役員たちには比較する時間がさらに必要でした。"
+  },
+  {
+    "id": "q018",
+    "category": "品詞",
+    "level": 860,
+    "question": "Applicants for the post must be highly ___ in both Spanish and English.",
+    "choices": ["proficient", "proficiency", "proficiently", "proficiencies"],
+    "answer": "proficient",
+    "explanation": "be の後ろで、副詞 highly に修飾される形容詞が必要です。be proficient in 〜 で「〜に堪能である」。",
+    "translation": "その職の応募者は、スペイン語と英語の両方に非常に堪能でなければなりません。"
+  },
+  {
+    "id": "q019",
+    "category": "品詞",
+    "level": 860,
+    "question": "The ___ of the old warehouse into an office complex will take about eight months.",
+    "choices": ["conversion", "convert", "converted", "convertible"],
+    "answer": "conversion",
+    "explanation": "冠詞 The と前置詞 of にはさまれた位置には名詞が入ります。conversion of A into B で「AをBに転換すること」。",
+    "translation": "古い倉庫をオフィスビルに改装するには約8か月かかります。"
+  },
+  {
+    "id": "q020",
+    "category": "時制",
+    "level": 600,
+    "question": "Ms. Tanaka ___ the sales report yesterday afternoon.",
+    "choices": ["submitted", "submits", "will submit", "has submitted"],
+    "answer": "submitted",
+    "explanation": "yesterday afternoon という過去の一時点を示す語があるので過去形です。現在完了は yesterday のような語と一緒に使えません。",
+    "translation": "Tanakaさんは昨日の午後、売上報告書を提出しました。"
+  },
+  {
+    "id": "q021",
+    "category": "時制",
+    "level": 600,
+    "question": "The store ___ a special sale next weekend.",
+    "choices": ["will hold", "held", "has held", "was holding"],
+    "answer": "will hold",
+    "explanation": "next weekend（来週末）は未来を表すので will hold が正解。hold a sale で「セールを開催する」。",
+    "translation": "その店は来週末に特別セールを開催します。"
+  },
+  {
+    "id": "q022",
+    "category": "時制",
+    "level": 600,
+    "question": "The package ___ to the customer yesterday morning.",
+    "choices": ["was delivered", "delivered", "delivers", "is delivering"],
+    "answer": "was delivered",
+    "explanation": "荷物は「届けられる」側なので受動態（be動詞＋過去分詞）です。yesterday があるので過去形の was delivered になります。",
+    "translation": "その荷物は昨日の朝、お客様に届けられました。"
+  },
+  {
+    "id": "q023",
+    "category": "時制",
+    "level": 600,
+    "question": "The factory ___ more than 500 workers at present.",
+    "choices": ["employs", "employed", "was employed", "employ"],
+    "answer": "employs",
+    "explanation": "at present（現在）があるので現在形。主語 The factory は単数なので三単現の s が必要です。",
+    "translation": "その工場は現在、500人以上の従業員を雇用しています。"
+  },
+  {
+    "id": "q024",
+    "category": "時制",
+    "level": 730,
+    "question": "Since it opened in 2015, the restaurant ___ three awards.",
+    "choices": ["has won", "wins", "is winning", "will win"],
+    "answer": "has won",
+    "explanation": "since（〜以来）は「過去から今まで」を表し、主節には現在完了 has won を使います。",
+    "translation": "2015年の開店以来、そのレストランは3つの賞を受賞しています。"
+  },
+  {
+    "id": "q025",
+    "category": "時制",
+    "level": 730,
+    "question": "By the time the client arrived, we ___ the contract.",
+    "choices": ["had prepared", "prepare", "have prepared", "will prepare"],
+    "answer": "had prepared",
+    "explanation": "顧客が到着した過去の時点より、さらに前に終わっていたことを表すので過去完了 had prepared が正解。",
+    "translation": "顧客が到着するまでに、私たちは契約書を準備し終えていました。"
+  },
+  {
+    "id": "q026",
+    "category": "時制",
+    "level": 730,
+    "question": "The conference room ___ at the moment, so please use the lounge.",
+    "choices": ["is being cleaned", "cleans", "has cleaned", "was cleaning"],
+    "answer": "is being cleaned",
+    "explanation": "at the moment は「ちょうど今」。部屋は「掃除される」側なので、現在進行形の受動態 is being cleaned になります。",
+    "translation": "会議室は現在清掃中ですので、ラウンジをご利用ください。"
+  },
+  {
+    "id": "q027",
+    "category": "時制",
+    "level": 860,
+    "question": "By the end of next month, Mr. Park ___ for this company for twenty years.",
+    "choices": ["will have worked", "has worked", "works", "had worked"],
+    "answer": "will have worked",
+    "explanation": "By the end of next month（来月末までに）という未来の時点までの継続を表すので、未来完了 will have worked が正解。",
+    "translation": "来月末で、Parkさんはこの会社に20年勤めたことになります。"
+  },
+  {
+    "id": "q028",
+    "category": "時制",
+    "level": 730,
+    "question": "When the fire alarm sounded, the clerks ___ inventory in the stockroom.",
+    "choices": ["were taking", "take", "have taken", "will take"],
+    "answer": "were taking",
+    "explanation": "警報が鳴った過去の瞬間に進行中だった動作なので、過去進行形 were taking です。take inventory は「棚卸しをする」。",
+    "translation": "火災報知器が鳴ったとき、店員たちは倉庫で棚卸しをしていました。"
+  },
+  {
+    "id": "q029",
+    "category": "時制",
+    "level": 730,
+    "question": "If the weather ___ tomorrow, the outdoor event will be held as planned.",
+    "choices": ["improves", "will improve", "improved", "had improved"],
+    "answer": "improves",
+    "explanation": "「もし〜なら」という条件の if 節では、未来のことでも現在形を使います。tomorrow につられて will を選ばないこと。",
+    "translation": "明日天気が良くなれば、屋外イベントは予定どおり開催されます。"
+  },
+  {
+    "id": "q030",
+    "category": "時制",
+    "level": 860,
+    "question": "If we ___ the order earlier, the parts would have arrived on time.",
+    "choices": ["had placed", "placed", "place", "have placed"],
+    "answer": "had placed",
+    "explanation": "主節が would have arrived なので、過去の事実に反する仮定（仮定法過去完了）です。if 節は had + 過去分詞になります。",
+    "translation": "もっと早く注文していたら、部品は期日どおりに届いていたでしょう。"
+  },
+  {
+    "id": "q031",
+    "category": "時制",
+    "level": 860,
+    "question": "The director requested that all expense reports ___ by Friday.",
+    "choices": ["be submitted", "have submitted", "submitting", "will submit"],
+    "answer": "be submitted",
+    "explanation": "request（要求する）などに続く that 節では動詞が原形になります。報告書は「提出される」側なので be submitted が正解。",
+    "translation": "部長は、すべての経費報告書を金曜日までに提出するよう求めました。"
+  },
+  {
+    "id": "q032",
+    "category": "時制",
+    "level": 730,
+    "question": "The lease ___ at the end of this month unless the tenant renews it.",
+    "choices": ["will expire", "expired", "has expired", "had expired"],
+    "answer": "will expire",
+    "explanation": "「今月末」はまだ来ていない時点で、「更新しない限り」という条件もあるので未来の will expire が正解。",
+    "translation": "借主が更新しない限り、賃貸契約は今月末で満了します。"
+  },
+  {
+    "id": "q033",
+    "category": "時制",
+    "level": 600,
+    "question": "Every Monday, the team leader ___ the weekly schedule.",
+    "choices": ["updates", "update", "updating", "to update"],
+    "answer": "updates",
+    "explanation": "Every Monday という習慣なので現在形。主語 the team leader は三人称単数なので s が付きます。",
+    "translation": "毎週月曜日に、チームリーダーは週間予定を更新します。"
+  },
+  {
+    "id": "q034",
+    "category": "前置詞",
+    "level": 600,
+    "question": "The meeting will start ___ 9:30 A.M.",
+    "choices": ["at", "on", "in", "of"],
+    "answer": "at",
+    "explanation": "時刻の前には at を使います。日付・曜日は on、月・年は in です。",
+    "translation": "会議は午前9時30分に始まります。"
+  },
+  {
+    "id": "q035",
+    "category": "前置詞",
+    "level": 600,
+    "question": "The office will be closed ___ Monday for maintenance.",
+    "choices": ["on", "in", "at", "of"],
+    "answer": "on",
+    "explanation": "曜日や日付の前には on を使います。",
+    "translation": "オフィスは月曜日、保守作業のため閉まります。"
+  },
+  {
+    "id": "q036",
+    "category": "前置詞",
+    "level": 600,
+    "question": "Please submit your application ___ June 30.",
+    "choices": ["by", "until", "in", "at"],
+    "answer": "by",
+    "explanation": "by は「〜までに」という期限、until は「〜までずっと」という継続を表します。提出は1回で終わる動作なので by が正解。",
+    "translation": "6月30日までに応募書類を提出してください。"
+  },
+  {
+    "id": "q037",
+    "category": "前置詞",
+    "level": 600,
+    "question": "The shop stays open ___ 8 P.M. on weekdays.",
+    "choices": ["until", "by", "in", "on"],
+    "answer": "until",
+    "explanation": "stay open（開いたままである）は継続する状態なので、「〜までずっと」の until を使います。期限の by との区別が大切です。",
+    "translation": "その店は平日、午後8時まで開いています。"
+  },
+  {
+    "id": "q038",
+    "category": "前置詞",
+    "level": 600,
+    "question": "Breakfast is included ___ the room rate.",
+    "choices": ["in", "on", "at", "by"],
+    "answer": "in",
+    "explanation": "be included in 〜 で「〜に含まれている」。決まった組み合わせとして覚えましょう。",
+    "translation": "朝食は宿泊料金に含まれています。"
+  },
+  {
+    "id": "q039",
+    "category": "前置詞",
+    "level": 600,
+    "question": "The bank is located ___ the post office and the pharmacy.",
+    "choices": ["between", "among", "during", "into"],
+    "answer": "between",
+    "explanation": "between A and B で「AとBの間に」。among は3つ以上の集団の中を表します。",
+    "translation": "銀行は郵便局と薬局の間にあります。"
+  },
+  {
+    "id": "q040",
+    "category": "前置詞",
+    "level": 730,
+    "question": "___ the heavy rain, the outdoor concert was held as scheduled.",
+    "choices": ["Despite", "Although", "Because", "However"],
+    "answer": "Despite",
+    "explanation": "空所の後ろが名詞句 the heavy rain なので前置詞が必要です。Despite は「〜にもかかわらず」。Although は後ろに主語＋動詞が必要です。",
+    "translation": "大雨にもかかわらず、屋外コンサートは予定どおり開催されました。"
+  },
+  {
+    "id": "q041",
+    "category": "前置詞",
+    "level": 730,
+    "question": "The flight was delayed ___ a mechanical problem.",
+    "choices": ["due to", "because", "even though", "instead of"],
+    "answer": "due to",
+    "explanation": "後ろが名詞句なので前置詞の働きをする due to（〜が原因で）が正解。because の後ろには主語＋動詞が必要です。",
+    "translation": "その便は機械の不具合により遅れました。"
+  },
+  {
+    "id": "q042",
+    "category": "前置詞",
+    "level": 730,
+    "question": "Employees can access the database ___ the company's internal website.",
+    "choices": ["through", "during", "among", "toward"],
+    "answer": "through",
+    "explanation": "through は「〜を通じて」と手段や経路を表します。",
+    "translation": "社員は社内サイトを通じてデータベースにアクセスできます。"
+  },
+  {
+    "id": "q043",
+    "category": "前置詞",
+    "level": 730,
+    "question": "The renovation will be completed ___ two weeks.",
+    "choices": ["within", "since", "until", "at"],
+    "answer": "within",
+    "explanation": "期間を表す two weeks の前で「〜以内に」を表すのは within です。until の後ろには時点が来ます。",
+    "translation": "改装は2週間以内に完了します。"
+  },
+  {
+    "id": "q044",
+    "category": "前置詞",
+    "level": 730,
+    "question": "___ the training session, participants learned how to use the new system.",
+    "choices": ["During", "While", "Among", "Between"],
+    "answer": "During",
+    "explanation": "後ろが名詞句なので前置詞 During（〜の間に）が正解。while は接続詞で、主語＋動詞などが続きます。",
+    "translation": "研修の間に、参加者は新しいシステムの使い方を学びました。"
+  },
+  {
+    "id": "q045",
+    "category": "前置詞",
+    "level": 730,
+    "question": "All staff members ___ those on leave must attend the safety seminar.",
+    "choices": ["except", "unless", "without", "against"],
+    "answer": "except",
+    "explanation": "「休暇中の人を除く全員」という意味なので except（〜を除いて）が正解。unless は接続詞です。",
+    "translation": "休暇中の人を除く全社員が安全講習に出席しなければなりません。"
+  },
+  {
+    "id": "q046",
+    "category": "前置詞",
+    "level": 860,
+    "question": "___ arrival at the airport, passengers should proceed to Counter 5.",
+    "choices": ["Upon", "Along", "Among", "Beside"],
+    "answer": "Upon",
+    "explanation": "upon + 動作を表す名詞で「〜するとすぐに」。upon arrival（到着したらすぐに）は頻出です。",
+    "translation": "空港に到着されましたら、5番カウンターへお進みください。"
+  },
+  {
+    "id": "q047",
+    "category": "前置詞",
+    "level": 860,
+    "question": "___ its low price, the laptop also offers excellent battery life.",
+    "choices": ["In addition to", "In case of", "On behalf of", "In charge of"],
+    "answer": "In addition to",
+    "explanation": "後ろに also（〜もまた）があり、長所を追加しているので In addition to（〜に加えて）が正解。",
+    "translation": "低価格であることに加え、そのノートパソコンは電池の持ちも優れています。"
+  },
+  {
+    "id": "q048",
+    "category": "前置詞",
+    "level": 860,
+    "question": "Mr. Reyes accepted the award ___ the entire research team.",
+    "choices": ["on behalf of", "in spite of", "in case of", "by means of"],
+    "answer": "on behalf of",
+    "explanation": "on behalf of 〜 で「〜を代表して、〜の代わりに」。",
+    "translation": "Reyes氏は研究チーム全員を代表して賞を受け取りました。"
+  },
+  {
+    "id": "q049",
+    "category": "接続詞",
+    "level": 600,
+    "question": "The restaurant was full, ___ we decided to eat somewhere else.",
+    "choices": ["so", "but", "or", "nor"],
+    "answer": "so",
+    "explanation": "前半が原因、後半が結果なので so（だから）が正解。",
+    "translation": "レストランが満席だったので、私たちは別の場所で食べることにしました。"
+  },
+  {
+    "id": "q050",
+    "category": "接続詞",
+    "level": 600,
+    "question": "___ the printer was broken, Mr. Sato used the one on the second floor.",
+    "choices": ["Because", "Despite", "So", "During"],
+    "answer": "Because",
+    "explanation": "後ろに主語＋動詞があり、理由を表すので接続詞 Because が正解。Despite と During は前置詞なので文は続きません。",
+    "translation": "プリンターが壊れていたので、Satoさんは2階のものを使いました。"
+  },
+  {
+    "id": "q051",
+    "category": "接続詞",
+    "level": 600,
+    "question": "Please turn off the lights ___ you leave the office.",
+    "choices": ["before", "during", "so", "despite"],
+    "answer": "before",
+    "explanation": "「退社する前に」という時の関係を表す接続詞が必要です。before は後ろに主語＋動詞を続けられます。",
+    "translation": "退社する前に電気を消してください。"
+  },
+  {
+    "id": "q052",
+    "category": "接続詞",
+    "level": 600,
+    "question": "The room is small ___ comfortable.",
+    "choices": ["but", "because", "so", "unless"],
+    "answer": "but",
+    "explanation": "「狭い」と「快適」は対照的な内容なので but（しかし）でつなぎます。",
+    "translation": "その部屋は狭いですが快適です。"
+  },
+  {
+    "id": "q053",
+    "category": "接続詞",
+    "level": 600,
+    "question": "___ you have any questions, please contact our customer service desk.",
+    "choices": ["If", "That", "Although", "Despite"],
+    "answer": "If",
+    "explanation": "「もし質問があれば」という条件なので If が正解。案内文の決まり文句です。",
+    "translation": "ご質問がありましたら、お客様サービス窓口までご連絡ください。"
+  },
+  {
+    "id": "q054",
+    "category": "接続詞",
+    "level": 730,
+    "question": "___ the product received little advertising, it sold very well.",
+    "choices": ["Although", "Because", "Despite", "However"],
+    "answer": "Although",
+    "explanation": "「ほとんど宣伝されなかった」と「よく売れた」は逆の内容で、後ろに主語＋動詞が続くので接続詞 Although が正解。However は副詞で、2つの文を直接つなげません。",
+    "translation": "その製品はほとんど宣伝されませんでしたが、とてもよく売れました。"
+  },
+  {
+    "id": "q055",
+    "category": "接続詞",
+    "level": 730,
+    "question": "The order will be shipped ___ payment has been confirmed.",
+    "choices": ["as soon as", "as well as", "by", "due to"],
+    "answer": "as soon as",
+    "explanation": "as soon as + 主語＋動詞で「〜したらすぐに」。by と due to は前置詞なので文を続けられません。",
+    "translation": "ご注文品は、お支払いが確認され次第発送されます。"
+  },
+  {
+    "id": "q056",
+    "category": "接続詞",
+    "level": 730,
+    "question": "You may not enter the laboratory ___ you are wearing safety glasses.",
+    "choices": ["unless", "because", "despite", "if"],
+    "answer": "unless",
+    "explanation": "unless は「〜しない限り」。「保護メガネをかけていない限り入れない」という意味になります。",
+    "translation": "保護メガネを着用していない限り、実験室に入ることはできません。"
+  },
+  {
+    "id": "q057",
+    "category": "接続詞",
+    "level": 600,
+    "question": "Customers can pay either by credit card ___ by bank transfer.",
+    "choices": ["or", "and", "nor", "but"],
+    "answer": "or",
+    "explanation": "either A or B で「AかBのどちらか」。either を見たら or を探しましょう。",
+    "translation": "お客様はクレジットカードか銀行振込のどちらかでお支払いいただけます。"
+  },
+  {
+    "id": "q058",
+    "category": "接続詞",
+    "level": 600,
+    "question": "Both the quality ___ the price of the product satisfied our clients.",
+    "choices": ["and", "or", "nor", "but"],
+    "answer": "and",
+    "explanation": "both A and B で「AもBも両方」。",
+    "translation": "製品の品質と価格の両方が顧客を満足させました。"
+  },
+  {
+    "id": "q059",
+    "category": "接続詞",
+    "level": 730,
+    "question": "___ the manager was on a business trip, her assistant handled all inquiries.",
+    "choices": ["While", "During", "Despite", "Nor"],
+    "answer": "While",
+    "explanation": "後ろに主語＋動詞があるので接続詞 While（〜している間）が正解。during は前置詞なので名詞しか続きません。",
+    "translation": "部長が出張している間、アシスタントがすべての問い合わせに対応しました。"
+  },
+  {
+    "id": "q060",
+    "category": "接続詞",
+    "level": 860,
+    "question": "___ the budget is approved, construction will begin in April.",
+    "choices": ["Provided that", "In spite of", "As a result", "Owing to"],
+    "answer": "Provided that",
+    "explanation": "provided that + 主語＋動詞で「〜という条件で、もし〜なら」。if をかたく言い換えた表現です。",
+    "translation": "予算が承認されれば、建設は4月に始まります。"
+  },
+  {
+    "id": "q061",
+    "category": "接続詞",
+    "level": 860,
+    "question": "Neither the supplier ___ the distributor was informed of the change.",
+    "choices": ["nor", "or", "and", "but"],
+    "answer": "nor",
+    "explanation": "neither A nor B で「AもBも〜ない」。",
+    "translation": "仕入先も販売業者も、その変更について知らされていませんでした。"
+  },
+  {
+    "id": "q062",
+    "category": "接続詞",
+    "level": 860,
+    "question": "The venue was changed ___ more people could attend the seminar.",
+    "choices": ["so that", "in order to", "such as", "due to"],
+    "answer": "so that",
+    "explanation": "so that + 主語 + can/could で「〜できるように」と目的を表します。in order to の後ろは動詞の原形です。",
+    "translation": "より多くの人がセミナーに参加できるよう、会場が変更されました。"
+  },
+  {
+    "id": "q063",
+    "category": "語彙",
+    "level": 600,
+    "question": "We apologize for any ___ caused by the road construction.",
+    "choices": ["inconvenience", "experience", "confidence", "reference"],
+    "answer": "inconvenience",
+    "explanation": "apologize for any inconvenience（ご不便をおかけして申し訳ありません）はお知らせ文の定番表現です。",
+    "translation": "道路工事によりご不便をおかけしますことをお詫び申し上げます。"
+  },
+  {
+    "id": "q064",
+    "category": "語彙",
+    "level": 600,
+    "question": "Please ___ the attached file for more details.",
+    "choices": ["see", "look", "listen", "glance"],
+    "answer": "see",
+    "explanation": "see the attached file で「添付ファイルをご覧ください」。look は at、listen は to が必要なので、目的語を直接とれません。",
+    "translation": "詳細は添付ファイルをご覧ください。"
+  },
+  {
+    "id": "q065",
+    "category": "語彙",
+    "level": 600,
+    "question": "Customers will receive a full ___ if the product is defective.",
+    "choices": ["refund", "tour", "salary", "recipe"],
+    "answer": "refund",
+    "explanation": "「欠陥品なら全額〜を受け取る」という文脈から refund（返金）が正解。full refund で「全額返金」。",
+    "translation": "製品に欠陥がある場合、お客様は全額返金を受けられます。"
+  },
+  {
+    "id": "q066",
+    "category": "語彙",
+    "level": 600,
+    "question": "The company plans to ___ twenty new engineers this year.",
+    "choices": ["hire", "repair", "arrive", "apply"],
+    "answer": "hire",
+    "explanation": "「新しいエンジニアを20人」を目的語にとる動詞は hire（雇う）です。apply は apply for 〜 の形で「〜に応募する」。",
+    "translation": "その会社は今年、新しいエンジニアを20人採用する予定です。"
+  },
+  {
+    "id": "q067",
+    "category": "語彙",
+    "level": 600,
+    "question": "The hotel offers a free shuttle ___ to the airport.",
+    "choices": ["service", "degree", "method", "habit"],
+    "answer": "service",
+    "explanation": "shuttle service で「送迎サービス」。ホテルの案内によく出ます。",
+    "translation": "そのホテルは空港までの無料送迎サービスを提供しています。"
+  },
+  {
+    "id": "q068",
+    "category": "語彙",
+    "level": 730,
+    "question": "The marketing team is trying to ___ younger customers with a new app.",
+    "choices": ["attract", "attend", "assemble", "attempt"],
+    "answer": "attract",
+    "explanation": "attract customers で「顧客を引きつける」。attend は「出席する」、attempt は「試みる」。",
+    "translation": "マーケティングチームは新しいアプリで若い顧客を引きつけようとしています。"
+  },
+  {
+    "id": "q069",
+    "category": "語彙",
+    "level": 730,
+    "question": "Due to a ___ of raw materials, production was temporarily stopped.",
+    "choices": ["shortage", "passage", "package", "message"],
+    "answer": "shortage",
+    "explanation": "生産が止まった理由なので shortage（不足）が正解。a shortage of 〜 で「〜の不足」。",
+    "translation": "原材料の不足により、生産は一時停止されました。"
+  },
+  {
+    "id": "q070",
+    "category": "語彙",
+    "level": 730,
+    "question": "Mr. Brown's flight was canceled, so the interview has been ___ until next Tuesday.",
+    "choices": ["postponed", "reminded", "proceeded", "occupied"],
+    "answer": "postponed",
+    "explanation": "postpone A until B で「AをBまで延期する」。put off と同じ意味です。",
+    "translation": "Brownさんの便が欠航になったため、面接は来週の火曜日まで延期されました。"
+  },
+  {
+    "id": "q071",
+    "category": "語彙",
+    "level": 730,
+    "question": "The gym membership must be ___ every twelve months.",
+    "choices": ["renewed", "remained", "resembled", "relied"],
+    "answer": "renewed",
+    "explanation": "会員資格を12か月ごとに「更新する」ので renew が正解。契約や免許にも使います。",
+    "translation": "ジムの会員資格は12か月ごとに更新しなければなりません。"
+  },
+  {
+    "id": "q072",
+    "category": "語彙",
+    "level": 730,
+    "question": "The new model is ___ to be released in March.",
+    "choices": ["scheduled", "equipped", "located", "composed"],
+    "answer": "scheduled",
+    "explanation": "be scheduled to do で「〜する予定である」。",
+    "translation": "新モデルは3月に発売される予定です。"
+  },
+  {
+    "id": "q073",
+    "category": "語彙",
+    "level": 730,
+    "question": "Please note that the prices listed are ___ to change without notice.",
+    "choices": ["subject", "capable", "familiar", "aware"],
+    "answer": "subject",
+    "explanation": "be subject to 〜 で「〜を受けることがある」。subject to change（変更の可能性がある）は案内文の頻出表現です。",
+    "translation": "記載の価格は予告なく変更されることがありますのでご注意ください。"
+  },
+  {
+    "id": "q074",
+    "category": "語彙",
+    "level": 730,
+    "question": "The workshop is open to all employees, but seating is ___.",
+    "choices": ["limited", "entire", "previous", "absent"],
+    "answer": "limited",
+    "explanation": "but があるので「全員参加可能だが席は限られている」となる limited が正解。",
+    "translation": "その研修会は全社員が参加できますが、席数に限りがあります。"
+  },
+  {
+    "id": "q075",
+    "category": "語彙",
+    "level": 860,
+    "question": "The manager asked the staff to ___ with the new safety regulations.",
+    "choices": ["comply", "adhere", "observe", "follow"],
+    "answer": "comply",
+    "explanation": "comply with 〜 で「（規則）に従う」。adhere は to をとり、observe と follow は前置詞なしで目的語をとります。",
+    "translation": "部長は、新しい安全規則に従うよう社員に求めました。"
+  },
+  {
+    "id": "q076",
+    "category": "語彙",
+    "level": 860,
+    "question": "The accountant discovered a ___ between the invoice and the delivery record.",
+    "choices": ["discrepancy", "reimbursement", "prerequisite", "testimonial"],
+    "answer": "discrepancy",
+    "explanation": "between A and B と結びつき「AとBの食い違い」を表す discrepancy が正解。",
+    "translation": "会計担当者は請求書と納品記録の食い違いを発見しました。"
+  },
+  {
+    "id": "q077",
+    "category": "語彙",
+    "level": 860,
+    "question": "The company will ___ employees for travel expenses related to the conference.",
+    "choices": ["reimburse", "refurbish", "withdraw", "allocate"],
+    "answer": "reimburse",
+    "explanation": "reimburse 人 for 費用で「人に費用を払い戻す」。refurbish は「改装する」、allocate は「割り当てる」。",
+    "translation": "会社は、会議に関連する交通費を社員に払い戻します。"
+  },
+  {
+    "id": "q078",
+    "category": "語彙",
+    "level": 860,
+    "question": "Negotiations were delayed by an ___ clause that could be interpreted in two ways.",
+    "choices": ["ambiguous", "adjacent", "abundant", "anonymous"],
+    "answer": "ambiguous",
+    "explanation": "「2通りに解釈できる」という説明から ambiguous（あいまいな）が正解。",
+    "translation": "2通りに解釈できるあいまいな条項のために、交渉が遅れました。"
+  },
+  {
+    "id": "q079",
+    "category": "語彙",
+    "level": 730,
+    "question": "The new travel policy will take ___ on the first of October.",
+    "choices": ["effect", "action", "advantage", "part"],
+    "answer": "effect",
+    "explanation": "take effect で「（規則などが）発効する」。take part は「参加する」、take action は「行動を起こす」。",
+    "translation": "新しい出張規定は10月1日に発効します。"
+  },
+  {
+    "id": "q080",
+    "category": "代名詞",
+    "level": 600,
+    "question": "Mr. Kim asked ___ assistant to print the documents.",
+    "choices": ["his", "him", "he", "himself"],
+    "answer": "his",
+    "explanation": "名詞 assistant の前なので「〜の」を表す所有格 his が必要です。",
+    "translation": "Kimさんは自分のアシスタントに書類を印刷するよう頼みました。"
+  },
+  {
+    "id": "q081",
+    "category": "代名詞",
+    "level": 600,
+    "question": "The employees were asked to bring ___ own lunch to the picnic.",
+    "choices": ["their", "they", "them", "theirs"],
+    "answer": "their",
+    "explanation": "所有格 + own + 名詞で「自分自身の〜」。employees を受けるので their が正解。",
+    "translation": "社員たちは、ピクニックに自分の昼食を持ってくるよう言われました。"
+  },
+  {
+    "id": "q082",
+    "category": "代名詞",
+    "level": 600,
+    "question": "Ms. Lopez finished the entire project by ___.",
+    "choices": ["herself", "her", "she", "hers"],
+    "answer": "herself",
+    "explanation": "by oneself で「1人で、独力で」。主語が Ms. Lopez なので herself になります。",
+    "translation": "Lopezさんは1人でそのプロジェクト全体を終わらせました。"
+  },
+  {
+    "id": "q083",
+    "category": "代名詞",
+    "level": 600,
+    "question": "If you see Mr. Hall, please give ___ this envelope.",
+    "choices": ["him", "he", "his", "himself"],
+    "answer": "him",
+    "explanation": "give + 人 + 物の「人」は目的語なので目的格 him が正解。",
+    "translation": "Hallさんに会ったら、この封筒を渡してください。"
+  },
+  {
+    "id": "q084",
+    "category": "代名詞",
+    "level": 730,
+    "question": "A friend of ___ recommended this accounting software.",
+    "choices": ["mine", "my", "me", "myself"],
+    "answer": "mine",
+    "explanation": "a friend of + 所有代名詞で「（私の）友人の1人」。my は後ろに名詞が必要です。",
+    "translation": "私の友人の1人がこの会計ソフトを薦めてくれました。"
+  },
+  {
+    "id": "q085",
+    "category": "代名詞",
+    "level": 730,
+    "question": "The quality of our fabric is better than ___ of our competitors.",
+    "choices": ["that", "those", "it", "this"],
+    "answer": "that",
+    "explanation": "比較の対象をそろえるため、the quality の繰り返しを避けて that を使います。複数形の名詞なら those になります。",
+    "translation": "当社の生地の品質は、競合他社のものより優れています。"
+  },
+  {
+    "id": "q086",
+    "category": "代名詞",
+    "level": 730,
+    "question": "We have two offices in Nagoya; one is near the station, and ___ is by the port.",
+    "choices": ["the other", "other", "each other", "others"],
+    "answer": "the other",
+    "explanation": "2つのうち1つを one、残りの1つを the other で表します。",
+    "translation": "名古屋には事務所が2つあり、1つは駅の近く、もう1つは港のそばです。"
+  },
+  {
+    "id": "q087",
+    "category": "代名詞",
+    "level": 730,
+    "question": "___ who wish to attend the seminar must register online by Thursday.",
+    "choices": ["Those", "They", "Them", "Themselves"],
+    "answer": "Those",
+    "explanation": "those who 〜 で「〜する人々」。関係詞 who の前に置けるのは those です。",
+    "translation": "セミナーに参加を希望する方は、木曜日までにオンラインで登録しなければなりません。"
+  },
+  {
+    "id": "q088",
+    "category": "代名詞",
+    "level": 730,
+    "question": "The two sales teams support ___ by sharing customer information.",
+    "choices": ["each other", "other", "every", "its own"],
+    "answer": "each other",
+    "explanation": "each other は「お互い」を表す代名詞で、動詞の目的語になります。",
+    "translation": "2つの営業チームは、顧客情報を共有して互いに支え合っています。"
+  },
+  {
+    "id": "q089",
+    "category": "代名詞",
+    "level": 860,
+    "question": "Although several candidates were interviewed, ___ had the required license.",
+    "choices": ["none", "no", "not", "any"],
+    "answer": "none",
+    "explanation": "主語になれる代名詞が必要です。Although（〜だが）との対比から「誰も〜ない」の none が正解。no は後ろに名詞が必要です。",
+    "translation": "数人の候補者が面接を受けましたが、必要な免許を持つ人は1人もいませんでした。"
+  },
+  {
+    "id": "q090",
+    "category": "関係詞",
+    "level": 600,
+    "question": "The woman ___ is speaking with the receptionist is our new director.",
+    "choices": ["who", "which", "whose", "whom"],
+    "answer": "who",
+    "explanation": "先行詞が人（The woman）で、後ろに動詞 is が続くので主格の who が正解。",
+    "translation": "受付係と話している女性は、私たちの新しい部長です。"
+  },
+  {
+    "id": "q091",
+    "category": "関係詞",
+    "level": 730,
+    "question": "The company ___ products are sold worldwide will open an office in Sendai.",
+    "choices": ["whose", "who", "which", "that"],
+    "answer": "whose",
+    "explanation": "後ろの名詞 products とつながり「その会社の製品」となるので、所有を表す whose が正解。",
+    "translation": "製品が世界中で売られているその会社は、仙台に事務所を開きます。"
+  },
+  {
+    "id": "q092",
+    "category": "関係詞",
+    "level": 730,
+    "question": "The conference center ___ the event will take place has free parking.",
+    "choices": ["where", "which", "who", "what"],
+    "answer": "where",
+    "explanation": "後ろの the event will take place は主語も動詞もそろった完全な文です。場所を説明し、完全な文が続くときは where を使います。",
+    "translation": "そのイベントが行われる会議場には無料駐車場があります。"
+  },
+  {
+    "id": "q093",
+    "category": "関係詞",
+    "level": 860,
+    "question": "The survey results, ___ were published last week, surprised the marketing team.",
+    "choices": ["which", "that", "what", "who"],
+    "answer": "which",
+    "explanation": "先行詞が物で、カンマの後ろに補足説明が続く形なので which が正解。カンマの後ろの関係代名詞に that は使えません。",
+    "translation": "その調査結果は先週発表されたもので、マーケティングチームを驚かせました。"
+  },
+  {
+    "id": "q094",
+    "category": "関係詞",
+    "level": 860,
+    "question": "The consultant explained ___ needs to be done before the product launch.",
+    "choices": ["what", "that", "who", "where"],
+    "answer": "what",
+    "explanation": "explained の目的語になり、同時に needs の主語にもなる語が必要です。先行詞を含む what（〜すること）が正解。",
+    "translation": "コンサルタントは、製品発売の前に何をする必要があるかを説明しました。"
+  },
+  {
+    "id": "q095",
+    "category": "不定詞・動名詞・分詞",
+    "level": 600,
+    "question": "Thank you for ___ our online store.",
+    "choices": ["visiting", "visit", "visited", "to visit"],
+    "answer": "visiting",
+    "explanation": "前置詞 for の後ろに動詞を置くときは動名詞（-ing）にします。",
+    "translation": "当オンラインストアにお越しいただきありがとうございます。"
+  },
+  {
+    "id": "q096",
+    "category": "不定詞・動名詞・分詞",
+    "level": 600,
+    "question": "We decided ___ the meeting until Friday.",
+    "choices": ["to postpone", "postponing", "postpone", "postponed"],
+    "answer": "to postpone",
+    "explanation": "decide は to 不定詞を目的語にとります。decide to do で「〜することに決める」。",
+    "translation": "私たちは会議を金曜日まで延期することに決めました。"
+  },
+  {
+    "id": "q097",
+    "category": "不定詞・動名詞・分詞",
+    "level": 730,
+    "question": "The manager is considering ___ a larger office near the station.",
+    "choices": ["renting", "to rent", "rent", "rented"],
+    "answer": "renting",
+    "explanation": "consider（検討する）は動名詞を目的語にとります。avoid、finish、suggest なども同じ仲間です。",
+    "translation": "部長は駅の近くにより広いオフィスを借りることを検討しています。"
+  },
+  {
+    "id": "q098",
+    "category": "不定詞・動名詞・分詞",
+    "level": 730,
+    "question": "The documents ___ to this e-mail must be signed and returned.",
+    "choices": ["attached", "attaching", "attach", "attaches"],
+    "answer": "attached",
+    "explanation": "書類は「添付される」側なので、受け身の意味を持つ過去分詞 attached が後ろから documents を修飾します。文の動詞は must be です。",
+    "translation": "このメールに添付された書類は、署名して返送しなければなりません。"
+  },
+  {
+    "id": "q099",
+    "category": "不定詞・動名詞・分詞",
+    "level": 730,
+    "question": "We look forward to ___ with your company again.",
+    "choices": ["working", "work", "worked", "be working"],
+    "answer": "working",
+    "explanation": "look forward to の to は前置詞なので、後ろは動名詞です。to の後ろだからと原形を選ばないこと。",
+    "translation": "貴社と再びお仕事ができることを楽しみにしております。"
+  },
+  {
+    "id": "q100",
+    "category": "不定詞・動名詞・分詞",
+    "level": 860,
+    "question": "___ in 1952, the bakery is one of the oldest in the city.",
+    "choices": ["Founded", "Founding", "Found", "To found"],
+    "answer": "Founded",
+    "explanation": "found（設立する）の過去分詞 founded で始まる分詞構文です。主語 the bakery は「設立された」側なので過去分詞になります。",
+    "translation": "1952年に設立されたそのパン屋は、市内で最も古い店の1つです。"
+  }
+]
+</script>
+
+<!-- ==================== ③ 単語データ（JSON） ====================
+  追加方法は問題データと同じ（1行が1単語）。
+    pos     … 品詞。名詞 / 動詞 / 形容詞 / 副詞（誤答の選択肢は同じ品詞から自動で選ばれる）
+    meaning … 意味    example / exampleJa … 使い方の例とその訳
+================================================================= -->
+<script type="application/json" id="word-data">
+[
+  { "id": "w001", "word": "invoice", "pos": "名詞", "meaning": "請求書", "level": 600, "example": "issue an invoice", "exampleJa": "請求書を発行する" },
+  { "id": "w002", "word": "receipt", "pos": "名詞", "meaning": "領収書", "level": 600, "example": "keep the receipt", "exampleJa": "領収書を保管する" },
+  { "id": "w003", "word": "deadline", "pos": "名詞", "meaning": "締め切り", "level": 600, "example": "meet the deadline", "exampleJa": "締め切りに間に合わせる" },
+  { "id": "w004", "word": "appointment", "pos": "名詞", "meaning": "（面会・診察の）予約", "level": 600, "example": "make an appointment", "exampleJa": "予約を取る" },
+  { "id": "w005", "word": "colleague", "pos": "名詞", "meaning": "同僚", "level": 600, "example": "a colleague in the sales department", "exampleJa": "営業部の同僚" },
+  { "id": "w006", "word": "customer", "pos": "名詞", "meaning": "顧客", "level": 600, "example": "a regular customer", "exampleJa": "常連客" },
+  { "id": "w007", "word": "department", "pos": "名詞", "meaning": "部署", "level": 600, "example": "the accounting department", "exampleJa": "経理部" },
+  { "id": "w008", "word": "equipment", "pos": "名詞", "meaning": "機器、備品", "level": 600, "example": "office equipment", "exampleJa": "事務機器" },
+  { "id": "w009", "word": "experience", "pos": "名詞", "meaning": "経験", "level": 600, "example": "three years of work experience", "exampleJa": "3年の実務経験" },
+  { "id": "w010", "word": "employee", "pos": "名詞", "meaning": "従業員", "level": 600, "example": "a full-time employee", "exampleJa": "正社員" },
+  { "id": "w011", "word": "discount", "pos": "名詞", "meaning": "割引", "level": 600, "example": "offer a 10% discount", "exampleJa": "10%割引する" },
+  { "id": "w012", "word": "delivery", "pos": "名詞", "meaning": "配達", "level": 600, "example": "next-day delivery", "exampleJa": "翌日配達" },
+  { "id": "w013", "word": "budget", "pos": "名詞", "meaning": "予算", "level": 600, "example": "stay within the budget", "exampleJa": "予算内に収める" },
+  { "id": "w014", "word": "agenda", "pos": "名詞", "meaning": "議題", "level": 600, "example": "the first item on the agenda", "exampleJa": "議題の最初の項目" },
+  { "id": "w015", "word": "branch", "pos": "名詞", "meaning": "支店", "level": 600, "example": "open a new branch", "exampleJa": "新しい支店を開く" },
+  { "id": "w016", "word": "contract", "pos": "名詞", "meaning": "契約書", "level": 600, "example": "sign a contract", "exampleJa": "契約書に署名する" },
+  { "id": "w017", "word": "passenger", "pos": "名詞", "meaning": "乗客", "level": 600, "example": "passengers on the train", "exampleJa": "列車の乗客" },
+  { "id": "w018", "word": "luggage", "pos": "名詞", "meaning": "手荷物", "level": 600, "example": "carry heavy luggage", "exampleJa": "重い手荷物を運ぶ" },
+  { "id": "w019", "word": "survey", "pos": "名詞", "meaning": "アンケート調査", "level": 600, "example": "complete a survey", "exampleJa": "アンケートに回答する" },
+  { "id": "w020", "word": "warehouse", "pos": "名詞", "meaning": "倉庫", "level": 600, "example": "store goods in a warehouse", "exampleJa": "倉庫に商品を保管する" },
+  { "id": "w021", "word": "brochure", "pos": "名詞", "meaning": "パンフレット", "level": 600, "example": "a travel brochure", "exampleJa": "旅行のパンフレット" },
+  { "id": "w022", "word": "applicant", "pos": "名詞", "meaning": "応募者", "level": 600, "example": "interview an applicant", "exampleJa": "応募者を面接する" },
+  { "id": "w023", "word": "advertisement", "pos": "名詞", "meaning": "広告", "level": 600, "example": "place an advertisement", "exampleJa": "広告を出す" },
+  { "id": "w024", "word": "salary", "pos": "名詞", "meaning": "給料", "level": 600, "example": "an annual salary", "exampleJa": "年収" },
+  { "id": "w025", "word": "repair", "pos": "名詞", "meaning": "修理", "level": 600, "example": "the repair of the elevator", "exampleJa": "エレベーターの修理" },
+  { "id": "w026", "word": "shipment", "pos": "名詞", "meaning": "発送品", "level": 730, "example": "track a shipment", "exampleJa": "発送品を追跡する" },
+  { "id": "w027", "word": "inventory", "pos": "名詞", "meaning": "在庫", "level": 730, "example": "check the inventory", "exampleJa": "在庫を確認する" },
+  { "id": "w028", "word": "headquarters", "pos": "名詞", "meaning": "本社", "level": 730, "example": "move to the headquarters", "exampleJa": "本社に異動する" },
+  { "id": "w029", "word": "candidate", "pos": "名詞", "meaning": "候補者", "level": 730, "example": "a strong candidate for the job", "exampleJa": "その職の有力な候補者" },
+  { "id": "w030", "word": "revenue", "pos": "名詞", "meaning": "収益", "level": 730, "example": "an increase in revenue", "exampleJa": "収益の増加" },
+  { "id": "w031", "word": "expense", "pos": "名詞", "meaning": "費用、経費", "level": 730, "example": "travel expenses", "exampleJa": "出張費" },
+  { "id": "w032", "word": "proposal", "pos": "名詞", "meaning": "提案書", "level": 730, "example": "submit a proposal", "exampleJa": "提案書を提出する" },
+  { "id": "w033", "word": "supplier", "pos": "名詞", "meaning": "供給業者", "level": 730, "example": "find a new supplier", "exampleJa": "新しい供給業者を見つける" },
+  { "id": "w034", "word": "warranty", "pos": "名詞", "meaning": "保証（書）", "level": 730, "example": "under warranty", "exampleJa": "保証期間中で" },
+  { "id": "w035", "word": "venue", "pos": "名詞", "meaning": "会場", "level": 730, "example": "a venue for the banquet", "exampleJa": "宴会の会場" },
+  { "id": "w036", "word": "itinerary", "pos": "名詞", "meaning": "旅程表", "level": 730, "example": "send the itinerary", "exampleJa": "旅程表を送る" },
+  { "id": "w037", "word": "qualification", "pos": "名詞", "meaning": "資格", "level": 730, "example": "the necessary qualifications", "exampleJa": "必要な資格" },
+  { "id": "w038", "word": "promotion", "pos": "名詞", "meaning": "昇進", "level": 730, "example": "receive a promotion", "exampleJa": "昇進する" },
+  { "id": "w039", "word": "renovation", "pos": "名詞", "meaning": "改装", "level": 730, "example": "closed for renovation", "exampleJa": "改装のため休業中で" },
+  { "id": "w040", "word": "feedback", "pos": "名詞", "meaning": "意見、感想", "level": 730, "example": "feedback from customers", "exampleJa": "顧客からの意見" },
+  { "id": "w041", "word": "estimate", "pos": "名詞", "meaning": "見積もり", "level": 730, "example": "request an estimate", "exampleJa": "見積もりを依頼する" },
+  { "id": "w042", "word": "reputation", "pos": "名詞", "meaning": "評判", "level": 730, "example": "have a good reputation", "exampleJa": "評判が良い" },
+  { "id": "w043", "word": "exhibition", "pos": "名詞", "meaning": "展示会", "level": 730, "example": "visit an art exhibition", "exampleJa": "美術展を訪れる" },
+  { "id": "w044", "word": "maintenance", "pos": "名詞", "meaning": "保守、整備", "level": 730, "example": "regular maintenance", "exampleJa": "定期保守" },
+  { "id": "w045", "word": "refreshments", "pos": "名詞", "meaning": "軽食、飲み物", "level": 730, "example": "serve refreshments", "exampleJa": "軽食を出す" },
+  { "id": "w046", "word": "resident", "pos": "名詞", "meaning": "住民", "level": 730, "example": "local residents", "exampleJa": "地元の住民" },
+  { "id": "w047", "word": "subscription", "pos": "名詞", "meaning": "定期購読", "level": 730, "example": "cancel a subscription", "exampleJa": "定期購読を解約する" },
+  { "id": "w048", "word": "negotiation", "pos": "名詞", "meaning": "交渉", "level": 730, "example": "after a long negotiation", "exampleJa": "長い交渉の後で" },
+  { "id": "w049", "word": "shareholder", "pos": "名詞", "meaning": "株主", "level": 730, "example": "a shareholders' meeting", "exampleJa": "株主総会" },
+  { "id": "w050", "word": "policy", "pos": "名詞", "meaning": "方針、規定", "level": 730, "example": "the return policy", "exampleJa": "返品規定" },
+  { "id": "w051", "word": "acquisition", "pos": "名詞", "meaning": "（企業の）買収", "level": 860, "example": "the acquisition of a rival firm", "exampleJa": "競合会社の買収" },
+  { "id": "w052", "word": "compliance", "pos": "名詞", "meaning": "法令順守", "level": 860, "example": "ensure compliance with the law", "exampleJa": "法令順守を徹底する" },
+  { "id": "w053", "word": "incentive", "pos": "名詞", "meaning": "奨励、動機づけ", "level": 860, "example": "an incentive to work harder", "exampleJa": "より熱心に働く動機づけ" },
+  { "id": "w054", "word": "deficit", "pos": "名詞", "meaning": "赤字", "level": 860, "example": "reduce the deficit", "exampleJa": "赤字を減らす" },
+  { "id": "w055", "word": "expertise", "pos": "名詞", "meaning": "専門知識", "level": 860, "example": "technical expertise", "exampleJa": "技術的な専門知識" },
+  { "id": "w056", "word": "proceeds", "pos": "名詞", "meaning": "（催しなどの）収益金", "level": 860, "example": "donate the proceeds", "exampleJa": "収益金を寄付する" },
+  { "id": "w057", "word": "contingency", "pos": "名詞", "meaning": "不測の事態", "level": 860, "example": "a contingency plan", "exampleJa": "緊急時の対応計画" },
+  { "id": "w058", "word": "liability", "pos": "名詞", "meaning": "法的責任", "level": 860, "example": "accept liability for the damage", "exampleJa": "損害の法的責任を認める" },
+  { "id": "w059", "word": "turnover", "pos": "名詞", "meaning": "離職率", "level": 860, "example": "high staff turnover", "exampleJa": "高い離職率" },
+  { "id": "w060", "word": "vendor", "pos": "名詞", "meaning": "販売業者", "level": 860, "example": "a software vendor", "exampleJa": "ソフトウェアの販売業者" },
+  { "id": "w061", "word": "audit", "pos": "名詞", "meaning": "会計監査", "level": 860, "example": "conduct an annual audit", "exampleJa": "年次の会計監査を行う" },
+  { "id": "w062", "word": "premises", "pos": "名詞", "meaning": "敷地、構内", "level": 860, "example": "leave the premises", "exampleJa": "敷地から出る" },
+  { "id": "w063", "word": "testimonial", "pos": "名詞", "meaning": "推薦の言葉", "level": 860, "example": "customer testimonials", "exampleJa": "お客様からの推薦の言葉" },
+  { "id": "w064", "word": "consensus", "pos": "名詞", "meaning": "意見の一致", "level": 860, "example": "reach a consensus", "exampleJa": "意見の一致に達する" },
+  { "id": "w065", "word": "tenure", "pos": "名詞", "meaning": "在職期間", "level": 860, "example": "during her tenure as president", "exampleJa": "彼女の社長在職期間中に" },
+  { "id": "w066", "word": "attend", "pos": "動詞", "meaning": "出席する", "level": 600, "example": "attend a meeting", "exampleJa": "会議に出席する" },
+  { "id": "w067", "word": "confirm", "pos": "動詞", "meaning": "確認する", "level": 600, "example": "confirm a reservation", "exampleJa": "予約を確認する" },
+  { "id": "w068", "word": "deliver", "pos": "動詞", "meaning": "配達する", "level": 600, "example": "deliver a package", "exampleJa": "荷物を配達する" },
+  { "id": "w069", "word": "hire", "pos": "動詞", "meaning": "雇う", "level": 600, "example": "hire new staff", "exampleJa": "新しいスタッフを雇う" },
+  { "id": "w070", "word": "increase", "pos": "動詞", "meaning": "増やす", "level": 600, "example": "increase sales", "exampleJa": "売上を増やす" },
+  { "id": "w071", "word": "provide", "pos": "動詞", "meaning": "提供する", "level": 600, "example": "provide information", "exampleJa": "情報を提供する" },
+  { "id": "w072", "word": "repeat", "pos": "動詞", "meaning": "繰り返す", "level": 600, "example": "repeat the question", "exampleJa": "質問を繰り返す" },
+  { "id": "w073", "word": "replace", "pos": "動詞", "meaning": "取り替える", "level": 600, "example": "replace the battery", "exampleJa": "電池を取り替える" },
+  { "id": "w074", "word": "reserve", "pos": "動詞", "meaning": "予約する", "level": 600, "example": "reserve a table", "exampleJa": "テーブルを予約する" },
+  { "id": "w075", "word": "cancel", "pos": "動詞", "meaning": "取り消す", "level": 600, "example": "cancel an order", "exampleJa": "注文を取り消す" },
+  { "id": "w076", "word": "purchase", "pos": "動詞", "meaning": "購入する", "level": 600, "example": "purchase tickets online", "exampleJa": "オンラインでチケットを購入する" },
+  { "id": "w077", "word": "recommend", "pos": "動詞", "meaning": "推薦する", "level": 600, "example": "recommend a restaurant", "exampleJa": "レストランを推薦する" },
+  { "id": "w078", "word": "require", "pos": "動詞", "meaning": "必要とする", "level": 600, "example": "require a password", "exampleJa": "パスワードを必要とする" },
+  { "id": "w079", "word": "announce", "pos": "動詞", "meaning": "発表する", "level": 600, "example": "announce the results", "exampleJa": "結果を発表する" },
+  { "id": "w080", "word": "complete", "pos": "動詞", "meaning": "完了する", "level": 600, "example": "complete the task", "exampleJa": "作業を完了する" },
+  { "id": "w081", "word": "contact", "pos": "動詞", "meaning": "連絡する", "level": 600, "example": "contact the front desk", "exampleJa": "受付に連絡する" },
+  { "id": "w082", "word": "explain", "pos": "動詞", "meaning": "説明する", "level": 600, "example": "explain the rules", "exampleJa": "規則を説明する" },
+  { "id": "w083", "word": "reduce", "pos": "動詞", "meaning": "減らす", "level": 600, "example": "reduce costs", "exampleJa": "費用を減らす" },
+  { "id": "w084", "word": "return", "pos": "動詞", "meaning": "返却する", "level": 600, "example": "return a rental car", "exampleJa": "レンタカーを返却する" },
+  { "id": "w085", "word": "join", "pos": "動詞", "meaning": "加わる", "level": 600, "example": "join the team", "exampleJa": "チームに加わる" },
+  { "id": "w086", "word": "postpone", "pos": "動詞", "meaning": "延期する", "level": 730, "example": "postpone the event", "exampleJa": "イベントを延期する" },
+  { "id": "w087", "word": "approve", "pos": "動詞", "meaning": "承認する", "level": 730, "example": "approve the plan", "exampleJa": "計画を承認する" },
+  { "id": "w088", "word": "submit", "pos": "動詞", "meaning": "提出する", "level": 730, "example": "submit a report", "exampleJa": "報告書を提出する" },
+  { "id": "w089", "word": "negotiate", "pos": "動詞", "meaning": "交渉する", "level": 730, "example": "negotiate a lower price", "exampleJa": "値下げを交渉する" },
+  { "id": "w090", "word": "expand", "pos": "動詞", "meaning": "拡大する", "level": 730, "example": "expand the business", "exampleJa": "事業を拡大する" },
+  { "id": "w091", "word": "renew", "pos": "動詞", "meaning": "更新する", "level": 730, "example": "renew a license", "exampleJa": "免許を更新する" },
+  { "id": "w092", "word": "install", "pos": "動詞", "meaning": "設置する", "level": 730, "example": "install an air conditioner", "exampleJa": "エアコンを設置する" },
+  { "id": "w093", "word": "inspect", "pos": "動詞", "meaning": "検査する", "level": 730, "example": "inspect the machine", "exampleJa": "機械を検査する" },
+  { "id": "w094", "word": "donate", "pos": "動詞", "meaning": "寄付する", "level": 730, "example": "donate money to a hospital", "exampleJa": "病院にお金を寄付する" },
+  { "id": "w095", "word": "distribute", "pos": "動詞", "meaning": "配布する", "level": 730, "example": "distribute handouts", "exampleJa": "資料を配布する" },
+  { "id": "w096", "word": "assign", "pos": "動詞", "meaning": "割り当てる", "level": 730, "example": "assign a task to each member", "exampleJa": "各メンバーに仕事を割り当てる" },
+  { "id": "w097", "word": "participate", "pos": "動詞", "meaning": "参加する", "level": 730, "example": "participate in a workshop", "exampleJa": "研修会に参加する" },
+  { "id": "w098", "word": "appreciate", "pos": "動詞", "meaning": "感謝する", "level": 730, "example": "appreciate your help", "exampleJa": "あなたの助けに感謝する" },
+  { "id": "w099", "word": "resign", "pos": "動詞", "meaning": "辞任する", "level": 730, "example": "resign as president", "exampleJa": "社長を辞任する" },
+  { "id": "w100", "word": "relocate", "pos": "動詞", "meaning": "移転する", "level": 730, "example": "relocate to Fukuoka", "exampleJa": "福岡に移転する" },
+  { "id": "w101", "word": "specialize", "pos": "動詞", "meaning": "専門とする", "level": 730, "example": "specialize in tax law", "exampleJa": "税法を専門とする" },
+  { "id": "w102", "word": "notify", "pos": "動詞", "meaning": "知らせる", "level": 730, "example": "notify customers of the change", "exampleJa": "変更を顧客に知らせる" },
+  { "id": "w103", "word": "retire", "pos": "動詞", "meaning": "定年退職する", "level": 730, "example": "retire at sixty-five", "exampleJa": "65歳で定年退職する" },
+  { "id": "w104", "word": "launch", "pos": "動詞", "meaning": "（新製品を）発売する", "level": 730, "example": "launch a new product", "exampleJa": "新製品を発売する" },
+  { "id": "w105", "word": "supervise", "pos": "動詞", "meaning": "監督する", "level": 730, "example": "supervise the workers", "exampleJa": "作業員を監督する" },
+  { "id": "w106", "word": "exceed", "pos": "動詞", "meaning": "超える", "level": 730, "example": "exceed expectations", "exampleJa": "期待を超える" },
+  { "id": "w107", "word": "accompany", "pos": "動詞", "meaning": "同行する", "level": 730, "example": "accompany the client", "exampleJa": "顧客に同行する" },
+  { "id": "w108", "word": "hesitate", "pos": "動詞", "meaning": "ためらう", "level": 730, "example": "do not hesitate to call", "exampleJa": "ためらわずに電話する" },
+  { "id": "w109", "word": "evaluate", "pos": "動詞", "meaning": "評価する", "level": 730, "example": "evaluate employee performance", "exampleJa": "社員の業績を評価する" },
+  { "id": "w110", "word": "consult", "pos": "動詞", "meaning": "（専門家に）相談する", "level": 730, "example": "consult a lawyer", "exampleJa": "弁護士に相談する" },
+  { "id": "w111", "word": "reimburse", "pos": "動詞", "meaning": "払い戻す", "level": 860, "example": "reimburse travel costs", "exampleJa": "交通費を払い戻す" },
+  { "id": "w112", "word": "allocate", "pos": "動詞", "meaning": "（資金などを）配分する", "level": 860, "example": "allocate funds to research", "exampleJa": "研究に資金を配分する" },
+  { "id": "w113", "word": "implement", "pos": "動詞", "meaning": "実施する", "level": 860, "example": "implement a new system", "exampleJa": "新制度を実施する" },
+  { "id": "w114", "word": "facilitate", "pos": "動詞", "meaning": "円滑にする", "level": 860, "example": "facilitate communication", "exampleJa": "意思疎通を円滑にする" },
+  { "id": "w115", "word": "enhance", "pos": "動詞", "meaning": "（質・価値を）高める", "level": 860, "example": "enhance the quality of service", "exampleJa": "サービスの質を高める" },
+  { "id": "w116", "word": "comply", "pos": "動詞", "meaning": "（規則に）従う", "level": 860, "example": "comply with regulations", "exampleJa": "規則に従う" },
+  { "id": "w117", "word": "streamline", "pos": "動詞", "meaning": "合理化する", "level": 860, "example": "streamline the process", "exampleJa": "工程を合理化する" },
+  { "id": "w118", "word": "oversee", "pos": "動詞", "meaning": "統括する", "level": 860, "example": "oversee the entire project", "exampleJa": "プロジェクト全体を統括する" },
+  { "id": "w119", "word": "terminate", "pos": "動詞", "meaning": "（契約などを）打ち切る", "level": 860, "example": "terminate the agreement", "exampleJa": "契約を打ち切る" },
+  { "id": "w120", "word": "merge", "pos": "動詞", "meaning": "合併する", "level": 860, "example": "merge with another company", "exampleJa": "他社と合併する" },
+  { "id": "w121", "word": "anticipate", "pos": "動詞", "meaning": "予想する", "level": 860, "example": "anticipate high demand", "exampleJa": "高い需要を予想する" },
+  { "id": "w122", "word": "waive", "pos": "動詞", "meaning": "（料金などを）免除する", "level": 860, "example": "waive the fee", "exampleJa": "手数料を免除する" },
+  { "id": "w123", "word": "commend", "pos": "動詞", "meaning": "称賛する", "level": 860, "example": "commend her for her work", "exampleJa": "彼女の仕事を称賛する" },
+  { "id": "w124", "word": "expedite", "pos": "動詞", "meaning": "迅速に進める", "level": 860, "example": "expedite the shipping process", "exampleJa": "発送手続きを迅速に進める" },
+  { "id": "w125", "word": "verify", "pos": "動詞", "meaning": "（正しいか）検証する", "level": 860, "example": "verify the data", "exampleJa": "データを検証する" },
+  { "id": "w126", "word": "available", "pos": "形容詞", "meaning": "利用できる", "level": 600, "example": "available online", "exampleJa": "オンラインで利用できる" },
+  { "id": "w127", "word": "convenient", "pos": "形容詞", "meaning": "都合の良い、便利な", "level": 600, "example": "a convenient time", "exampleJa": "都合の良い時間" },
+  { "id": "w128", "word": "local", "pos": "形容詞", "meaning": "地元の", "level": 600, "example": "a local newspaper", "exampleJa": "地元の新聞" },
+  { "id": "w129", "word": "expensive", "pos": "形容詞", "meaning": "高価な", "level": 600, "example": "an expensive watch", "exampleJa": "高価な腕時計" },
+  { "id": "w130", "word": "necessary", "pos": "形容詞", "meaning": "必要な", "level": 600, "example": "the necessary documents", "exampleJa": "必要な書類" },
+  { "id": "w131", "word": "popular", "pos": "形容詞", "meaning": "人気のある", "level": 600, "example": "a popular tourist spot", "exampleJa": "人気の観光地" },
+  { "id": "w132", "word": "annual", "pos": "形容詞", "meaning": "年に一度の", "level": 600, "example": "the annual conference", "exampleJa": "年次大会" },
+  { "id": "w133", "word": "responsible", "pos": "形容詞", "meaning": "責任がある", "level": 600, "example": "be responsible for safety", "exampleJa": "安全に責任がある" },
+  { "id": "w134", "word": "similar", "pos": "形容詞", "meaning": "似ている", "level": 600, "example": "similar to the old model", "exampleJa": "旧モデルに似ている" },
+  { "id": "w135", "word": "recent", "pos": "形容詞", "meaning": "最近の", "level": 600, "example": "a recent study", "exampleJa": "最近の研究" },
+  { "id": "w136", "word": "broken", "pos": "形容詞", "meaning": "壊れた", "level": 600, "example": "a broken window", "exampleJa": "壊れた窓" },
+  { "id": "w137", "word": "empty", "pos": "形容詞", "meaning": "空の", "level": 600, "example": "an empty box", "exampleJa": "空の箱" },
+  { "id": "w138", "word": "additional", "pos": "形容詞", "meaning": "追加の", "level": 600, "example": "an additional charge", "exampleJa": "追加料金" },
+  { "id": "w139", "word": "successful", "pos": "形容詞", "meaning": "成功した", "level": 600, "example": "a successful event", "exampleJa": "成功したイベント" },
+  { "id": "w140", "word": "affordable", "pos": "形容詞", "meaning": "手頃な価格の", "level": 730, "example": "affordable housing", "exampleJa": "手頃な価格の住宅" },
+  { "id": "w141", "word": "temporary", "pos": "形容詞", "meaning": "一時的な", "level": 730, "example": "a temporary worker", "exampleJa": "臨時の労働者" },
+  { "id": "w142", "word": "reliable", "pos": "形容詞", "meaning": "信頼できる", "level": 730, "example": "a reliable source", "exampleJa": "信頼できる情報源" },
+  { "id": "w143", "word": "defective", "pos": "形容詞", "meaning": "欠陥のある", "level": 730, "example": "a defective product", "exampleJa": "欠陥品" },
+  { "id": "w144", "word": "eligible", "pos": "形容詞", "meaning": "資格がある", "level": 730, "example": "be eligible for a bonus", "exampleJa": "ボーナスを受ける資格がある" },
+  { "id": "w145", "word": "valid", "pos": "形容詞", "meaning": "有効な", "level": 730, "example": "a valid passport", "exampleJa": "有効なパスポート" },
+  { "id": "w146", "word": "complimentary", "pos": "形容詞", "meaning": "無料の", "level": 730, "example": "a complimentary breakfast", "exampleJa": "無料の朝食" },
+  { "id": "w147", "word": "outstanding", "pos": "形容詞", "meaning": "傑出した", "level": 730, "example": "an outstanding performance", "exampleJa": "傑出した業績" },
+  { "id": "w148", "word": "confidential", "pos": "形容詞", "meaning": "機密の", "level": 730, "example": "confidential information", "exampleJa": "機密情報" },
+  { "id": "w149", "word": "familiar", "pos": "形容詞", "meaning": "よく知っている", "level": 730, "example": "be familiar with the area", "exampleJa": "その地域をよく知っている" },
+  { "id": "w150", "word": "efficient", "pos": "形容詞", "meaning": "効率的な", "level": 730, "example": "an efficient method", "exampleJa": "効率的な方法" },
+  { "id": "w151", "word": "previous", "pos": "形容詞", "meaning": "以前の", "level": 730, "example": "a previous employer", "exampleJa": "以前の雇用主" },
+  { "id": "w152", "word": "upcoming", "pos": "形容詞", "meaning": "今度の、近く行われる", "level": 730, "example": "the upcoming election", "exampleJa": "今度の選挙" },
+  { "id": "w153", "word": "spacious", "pos": "形容詞", "meaning": "広々とした", "level": 730, "example": "a spacious lobby", "exampleJa": "広々としたロビー" },
+  { "id": "w154", "word": "adequate", "pos": "形容詞", "meaning": "十分な", "level": 730, "example": "adequate preparation", "exampleJa": "十分な準備" },
+  { "id": "w155", "word": "mandatory", "pos": "形容詞", "meaning": "義務的な", "level": 730, "example": "a mandatory training course", "exampleJa": "必修の研修講座" },
+  { "id": "w156", "word": "prospective", "pos": "形容詞", "meaning": "見込みのある、将来の", "level": 860, "example": "a prospective client", "exampleJa": "見込み客" },
+  { "id": "w157", "word": "lucrative", "pos": "形容詞", "meaning": "もうかる", "level": 860, "example": "a lucrative market", "exampleJa": "もうかる市場" },
+  { "id": "w158", "word": "tentative", "pos": "形容詞", "meaning": "仮の", "level": 860, "example": "a tentative schedule", "exampleJa": "仮の予定" },
+  { "id": "w159", "word": "comprehensive", "pos": "形容詞", "meaning": "包括的な", "level": 860, "example": "a comprehensive guide", "exampleJa": "包括的な手引き" },
+  { "id": "w160", "word": "adjacent", "pos": "形容詞", "meaning": "隣接した", "level": 860, "example": "adjacent to the hotel", "exampleJa": "ホテルに隣接した" },
+  { "id": "w161", "word": "exempt", "pos": "形容詞", "meaning": "免除された", "level": 860, "example": "be exempt from tax", "exampleJa": "税金を免除されている" },
+  { "id": "w162", "word": "obsolete", "pos": "形容詞", "meaning": "時代遅れの", "level": 860, "example": "obsolete technology", "exampleJa": "時代遅れの技術" },
+  { "id": "w163", "word": "versatile", "pos": "形容詞", "meaning": "用途の広い", "level": 860, "example": "a versatile tool", "exampleJa": "用途の広い道具" },
+  { "id": "w164", "word": "preliminary", "pos": "形容詞", "meaning": "予備の", "level": 860, "example": "a preliminary investigation", "exampleJa": "予備調査" },
+  { "id": "w165", "word": "vacant", "pos": "形容詞", "meaning": "空いている", "level": 860, "example": "a vacant position", "exampleJa": "空いている職、欠員" },
+  { "id": "w166", "word": "immediately", "pos": "副詞", "meaning": "すぐに", "level": 600, "example": "leave immediately", "exampleJa": "すぐに出発する" },
+  { "id": "w167", "word": "usually", "pos": "副詞", "meaning": "たいてい", "level": 600, "example": "usually arrive early", "exampleJa": "たいてい早く着く" },
+  { "id": "w168", "word": "recently", "pos": "副詞", "meaning": "最近", "level": 600, "example": "recently opened", "exampleJa": "最近開店した" },
+  { "id": "w169", "word": "quickly", "pos": "副詞", "meaning": "素早く", "level": 600, "example": "respond quickly", "exampleJa": "素早く返答する" },
+  { "id": "w170", "word": "carefully", "pos": "副詞", "meaning": "注意深く", "level": 600, "example": "drive carefully", "exampleJa": "注意深く運転する" },
+  { "id": "w171", "word": "especially", "pos": "副詞", "meaning": "特に", "level": 600, "example": "especially in summer", "exampleJa": "特に夏に" },
+  { "id": "w172", "word": "finally", "pos": "副詞", "meaning": "ついに", "level": 600, "example": "finally reach a decision", "exampleJa": "ついに決定に至る" },
+  { "id": "w173", "word": "directly", "pos": "副詞", "meaning": "直接", "level": 600, "example": "speak directly to the manager", "exampleJa": "部長と直接話す" },
+  { "id": "w174", "word": "approximately", "pos": "副詞", "meaning": "およそ", "level": 730, "example": "approximately 200 people", "exampleJa": "およそ200人" },
+  { "id": "w175", "word": "frequently", "pos": "副詞", "meaning": "頻繁に", "level": 730, "example": "frequently asked questions", "exampleJa": "よくある質問" },
+  { "id": "w176", "word": "gradually", "pos": "副詞", "meaning": "徐々に", "level": 730, "example": "gradually improve", "exampleJa": "徐々に改善する" },
+  { "id": "w177", "word": "currently", "pos": "副詞", "meaning": "現在", "level": 730, "example": "currently out of stock", "exampleJa": "現在在庫切れで" },
+  { "id": "w178", "word": "temporarily", "pos": "副詞", "meaning": "一時的に", "level": 730, "example": "temporarily closed", "exampleJa": "一時的に閉鎖されて" },
+  { "id": "w179", "word": "significantly", "pos": "副詞", "meaning": "大幅に", "level": 730, "example": "significantly lower prices", "exampleJa": "大幅に安い価格" },
+  { "id": "w180", "word": "punctually", "pos": "副詞", "meaning": "時間どおりに", "level": 730, "example": "arrive punctually", "exampleJa": "時間どおりに到着する" },
+  { "id": "w181", "word": "rarely", "pos": "副詞", "meaning": "めったに〜ない", "level": 730, "example": "rarely make mistakes", "exampleJa": "めったに間違えない" },
+  { "id": "w182", "word": "exclusively", "pos": "副詞", "meaning": "独占的に、〜だけに", "level": 730, "example": "exclusively for members", "exampleJa": "会員限定で" },
+  { "id": "w183", "word": "separately", "pos": "副詞", "meaning": "別々に", "level": 730, "example": "be sold separately", "exampleJa": "別売りされる" },
+  { "id": "w184", "word": "relatively", "pos": "副詞", "meaning": "比較的", "level": 730, "example": "a relatively small company", "exampleJa": "比較的小さな会社" },
+  { "id": "w185", "word": "unanimously", "pos": "副詞", "meaning": "満場一致で", "level": 860, "example": "be unanimously approved", "exampleJa": "満場一致で承認される" },
+  { "id": "w186", "word": "subsequently", "pos": "副詞", "meaning": "その後", "level": 860, "example": "He subsequently left the firm.", "exampleJa": "その後、彼は会社を辞めた" },
+  { "id": "w187", "word": "thoroughly", "pos": "副詞", "meaning": "徹底的に", "level": 860, "example": "thoroughly clean the kitchen", "exampleJa": "台所を徹底的に掃除する" },
+  { "id": "w188", "word": "respectively", "pos": "副詞", "meaning": "それぞれ", "level": 860, "example": "first and second, respectively", "exampleJa": "それぞれ1位と2位" },
+  { "id": "w189", "word": "inadvertently", "pos": "副詞", "meaning": "うっかり", "level": 860, "example": "inadvertently delete a file", "exampleJa": "うっかりファイルを削除する" },
+  { "id": "w190", "word": "consistently", "pos": "副詞", "meaning": "一貫して", "level": 860, "example": "consistently high quality", "exampleJa": "一貫して高い品質" },
+  { "id": "w191", "word": "amendment", "pos": "名詞", "meaning": "（契約・法律の）修正条項", "level": 860, "example": "an amendment to the contract", "exampleJa": "契約の修正条項" },
+  { "id": "w192", "word": "collaboration", "pos": "名詞", "meaning": "共同作業", "level": 860, "example": "in collaboration with a university", "exampleJa": "大学と共同で" },
+  { "id": "w193", "word": "clientele", "pos": "名詞", "meaning": "（集合的に）顧客層", "level": 860, "example": "an international clientele", "exampleJa": "国際的な顧客層" },
+  { "id": "w194", "word": "patronage", "pos": "名詞", "meaning": "（店などの）ご愛顧", "level": 860, "example": "Thank you for your patronage.", "exampleJa": "ご愛顧ありがとうございます" },
+  { "id": "w195", "word": "solicit", "pos": "動詞", "meaning": "（意見・寄付などを）求める", "level": 860, "example": "solicit opinions from residents", "exampleJa": "住民に意見を求める" },
+  { "id": "w196", "word": "compile", "pos": "動詞", "meaning": "（資料を）まとめる", "level": 860, "example": "compile a list of clients", "exampleJa": "顧客リストをまとめる" },
+  { "id": "w197", "word": "surpass", "pos": "動詞", "meaning": "上回る", "level": 860, "example": "surpass last year's sales", "exampleJa": "昨年の売上を上回る" },
+  { "id": "w198", "word": "perishable", "pos": "形容詞", "meaning": "腐りやすい", "level": 860, "example": "perishable food", "exampleJa": "腐りやすい食品" },
+  { "id": "w199", "word": "stringent", "pos": "形容詞", "meaning": "（規則などが）厳しい", "level": 860, "example": "stringent safety standards", "exampleJa": "厳しい安全基準" },
+  { "id": "w200", "word": "imperative", "pos": "形容詞", "meaning": "必要不可欠な", "level": 860, "example": "It is imperative to act now.", "exampleJa": "今行動することが必要不可欠だ" }
+]
+</script>
+
+<!-- ==================== ④ プログラム（JavaScript） ==================== -->
+<script>
+"use strict";
+
+/* ---------- 設定（数字を変えると動きが変わります） ---------- */
+const INTERVAL_DAYS = [0, 1, 3, 7, 14, 30, 60]; // n回続けて正解したら、何日後に再出題するか
+const RETRY_GAP = 4;        // 間違えた問題を再出題するまでに、間にはさむ問題数
+const SCORE_WINDOW = 50;    // 推定スコアに使う直近の回答数
+const SCORE_MIN = 10;       // 推定スコアの表示に必要な回答数
+const GRADUATE_BOX = 3;     // 間違えた単語は、正解の段階がここまで上がると「苦手」から外れる
+const BACKUP_DAYS = 7;      // 前回のバックアップから何日たったら、ホームでお知らせするか
+const LEVELS = [600, 730, 860];
+const STORAGE_KEY = "toeic-note-v1";
+
+// 意味が近く、同じ問題の選択肢に並ぶと紛らわしい単語の組
+const SIMILAR_WORDS = [
+  "join participate attend", "supervise oversee", "inspect verify confirm evaluate", "immediately quickly",
+  "recommend commend", "vendor supplier", "candidate applicant", "revenue proceeds", "recent previous",
+  "usually frequently consistently", "mandatory necessary imperative", "temporary tentative preliminary",
+  "distribute allocate assign deliver provide", "cancel terminate", "increase enhance expand",
+  "complimentary affordable exempt", "resign retire", "announce notify contact explain",
+  "streamline facilitate expedite", "vacant empty available", "qualification experience expertise",
+  "broken defective", "advertisement brochure", "successful outstanding", "reimburse return",
+  "venue premises", "feedback testimonial", "maintenance repair renovation", "shipment delivery",
+  "customer clientele", "exceed surpass", "convenient available versatile", "require solicit",
+  "headquarters branch department", "carefully thoroughly", "reliable valid", "complete compile",
+  "recently currently", "expense invoice receipt estimate", "eligible available", "policy compliance",
+  "prospective upcoming", "employee colleague", "significantly thoroughly relatively"
+].map(s => s.split(" "));
+
+/* ---------- 小さな道具 ---------- */
+const $ = s => document.querySelector(s);
+
+// HTML要素を作る。例：h("p", {class: "sub"}, "文章")
+function h(tag, props, ...children) {
+  const el = document.createElement(tag);
+  for (const [k, v] of Object.entries(props || {})) {
+    if (k.startsWith("on")) el.addEventListener(k.slice(2), v);
+    else if (v === true) el.setAttribute(k, "");
+    else if (v !== false && v != null) el.setAttribute(k, v);
+  }
+  el.append(...children.flat().filter(c => c != null && c !== false));
+  return el;
+}
+function shuffle(list) {
+  const a = [...list];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+const pct = (ok, n) => Math.round(ok / n * 100);
+
+// 今日から n 日後の、午前0時の日時
+function dayStart(n = 0) {
+  const d = new Date();
+  return new Date(d.getFullYear(), d.getMonth(), d.getDate() + n);
+}
+function dayKey(d) {
+  return [d.getFullYear(), String(d.getMonth() + 1).padStart(2, "0"), String(d.getDate()).padStart(2, "0")].join("-");
+}
+
+function showBanner(msg) {
+  const b = $("#banner");
+  if (!b.textContent.includes(msg)) b.textContent += (b.textContent ? "\n" : "") + msg;
+  b.hidden = false;
+}
+
+/* ---------- データの読み込みとチェック ---------- */
+function readData(elementId, name, check) {
+  let list;
+  try {
+    list = JSON.parse($("#" + elementId).textContent);
+    if (!Array.isArray(list)) throw new Error("全体が [ ] で囲まれていません");
+  } catch (e) {
+    showBanner(`${name}の書き方に誤りがあり、読み込めませんでした。カンマや " の過不足を確認してください。\n詳細: ${e.message}`);
+    return [];
+  }
+  const seen = new Set();
+  return list.filter((item, i) => {
+    let err = !item || !item.id ? "id がありません"
+      : seen.has(item.id) ? "id がほかと重複しています"
+      : !LEVELS.includes(item.level) ? "level は 600 / 730 / 860 のどれかにしてください"
+      : check(item);
+    if (err) { showBanner(`${name}の${i + 1}番目（${item && item.id || "idなし"}）を読み飛ばしました: ${err}`); return false; }
+    seen.add(item.id);
+    return true;
+  });
+}
+const questions = readData("question-data", "問題データ", q =>
+  !q.category ? "category がありません"
+  : typeof q.question !== "string" || !q.question.includes("___") ? "question に空所 ___ がありません"
+  : !Array.isArray(q.choices) || new Set(q.choices).size !== 4 || q.choices.length !== 4 ? "choices は異なる4つにしてください"
+  : !q.choices.includes(q.answer) ? "answer が choices の中にありません" : "");
+const words = readData("word-data", "単語データ", w =>
+  !w.word || !w.pos || !w.meaning ? "word / pos / meaning のどれかがありません" : "");
+
+const MODES = {
+  q: { title: "問題演習", list: questions, group: "category", groupLabel: "カテゴリ", unit: "問" },
+  w: { title: "単語", list: words, group: "pos", groupLabel: "品詞", unit: "語" }
+};
+const groupsOf = mode => [...new Set(MODES[mode].list.map(x => x[MODES[mode].group]))];
+
+/* ---------- 保存（localStorage） ----------
+   items: 問題ごとの記録 { box: 連続正解の段階, due: 次の出題日時, seen: 回答数, ok: 正解数, last: 最後に答えた日 }
+   log  : Part 5 の直近の回答（推定スコア用）
+   days : 日付ごとの回答数
+   stars: 自分で「苦手」に入れた単語    backupAt: 最後にバックアップした日時           */
+const emptyState = () => ({ items: {}, log: [], days: {}, stars: {}, backupAt: 0 });
+const isObj = x => !!x && typeof x === "object" && !Array.isArray(x);
+const isNum = x => Number.isFinite(x);
+function isValidState(s) {
+  return isObj(s) && isObj(s.items) && Array.isArray(s.log) && isObj(s.days) && (s.stars === undefined || isObj(s.stars))
+    && Object.values(s.items).every(r => isObj(r) && [r.box, r.due, r.seen, r.ok].every(isNum) && r.box >= 0 && r.box < INTERVAL_DAYS.length)
+    && s.log.every(a => isObj(a) && isNum(a.level))
+    && Object.values(s.days).every(d => isObj(d) && isNum(d.n) && isNum(d.ok));
+}
+function load() {
+  try {
+    const s = JSON.parse(localStorage.getItem(STORAGE_KEY));
+    if (isValidState(s)) return { ...emptyState(), ...s };
+  } catch (e) { /* 読めないときは空の状態から始める */ }
+  return emptyState();
+}
+function save() {
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
+  catch (e) { showBanner("このブラウザの設定では学習履歴を保存できません。プライベートモードを解除するか、別のブラウザでお試しください。"); }
+}
+let state = load();
+// 容量不足のときに自動で消されにくくするよう、ブラウザに頼む（対応ブラウザのみ）
+if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
+
+/* ---------- バックアップと復元 ---------- */
+function backup() {
+  state.backupAt = Date.now();
+  save();
+  const data = { app: STORAGE_KEY, savedAt: new Date().toISOString(), state };
+  const url = URL.createObjectURL(new Blob([JSON.stringify(data)], { type: "application/json" }));
+  const a = h("a", { href: url, download: `toeic-backup-${dayKey(new Date())}.json` });
+  document.body.append(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 60000);
+  render();
+}
+async function restore(file) {
+  if (!file) return;
+  let data = null;
+  try { data = JSON.parse(await file.text()); } catch (e) { /* 下でまとめて知らせる */ }
+  if (!isObj(data) || data.app !== STORAGE_KEY || !isValidState(data.state)) {
+    alert("このファイルは読み込めませんでした。「toeic-backup-日付.json」という名前のファイルを選んでください。今の履歴は変わっていません。");
+    return;
+  }
+  const count = s => Object.values(s.days).reduce((a, d) => a + d.n, 0);
+  if (!confirm(`今の履歴（${count(state)}回答）を、バックアップの履歴（${count(data.state)}回答）に置き換えます。よろしいですか？`)) return;
+  state = { ...emptyState(), ...data.state };
+  session.q = newSession();
+  session.w = newSession();
+  save();
+  render();
+}
+const needsBackup = () => totals().total >= 30 && Date.now() - state.backupAt > BACKUP_DAYS * 86400000;
+
+/* ---------- 苦手な単語 ---------- */
+const misses = w => { const r = state.items[w.id]; return r ? r.seen - r.ok : 0; };
+const isAutoWeak = w => misses(w) > 0 && state.items[w.id].box < GRADUATE_BOX;
+const isWeak = w => !!state.stars[w.id] || isAutoWeak(w);
+const weakWords = () => words.filter(isWeak).sort((a, b) => misses(b) - misses(a));
+function starButton(w) {
+  const on = !!state.stars[w.id];
+  return h("button", { class: "star", "aria-pressed": String(on), "aria-label": `${w.word} を苦手に登録`, onclick: () => {
+    if (on) delete state.stars[w.id]; else state.stars[w.id] = true;
+    save();
+    render();
+  } }, on ? "★ 登録済み" : "☆ 登録");
+}
+
+/* ---------- 間隔反復（SRS） ---------- */
+const isDue = (item, now = Date.now()) => { const r = state.items[item.id]; return !!r && r.due <= now; };
+
+function record(mode, item, correct) {
+  const today = dayKey(new Date());
+  const r = state.items[item.id] || (state.items[item.id] = { box: 0, due: 0, seen: 0, ok: 0, last: "" });
+  const wasDue = r.due <= Date.now();
+  const firstToday = r.last !== today;
+
+  r.seen++;
+  if (correct) r.ok++;
+  if (!correct) { r.box = 0; r.due = Date.now(); }        // 間違い → すぐ復習の対象に
+  else if (wasDue) {                                       // 正解 → 段階を上げて間隔を延ばす
+    r.box = Math.min(r.box + 1, INTERVAL_DAYS.length - 1);
+    r.due = dayStart(INTERVAL_DAYS[r.box]).getTime();
+  }                                                        // 予定日より早い正解では間隔を変えない
+  r.last = today;
+
+  const day = state.days[today] || (state.days[today] = { n: 0, ok: 0 });
+  day.n++;
+  if (correct) day.ok++;
+
+  // 同じ日の解き直しは答えを覚えているだけの場合が多いので、スコア計算に入れない
+  if (mode === "q" && firstToday) {
+    state.log.push({ level: item.level, ok: correct });
+    state.log = state.log.slice(-SCORE_WINDOW);
+  }
+  save();
+  return r;
+}
+
+// 次に出す問題を選ぶ。優先順位：間違えたもの → 復習日が来たもの → 新しいもの → 復習日前のもの
+function pick(mode) {
+  const s = session[mode], m = MODES[mode];
+  const pool = m.list.filter(x => (!s.group || x[m.group] === s.group) && (!s.level || x.level === s.level) && (!s.weak || isWeak(x)));
+  if (!pool.length) return null;
+  const gap = Math.min(RETRY_GAP, pool.length - 1);
+  const recent = gap ? s.recent.slice(-gap) : [];
+  const list = shuffle(pool.filter(x => !recent.includes(x.id)));
+  const rec = x => state.items[x.id];
+  const byDue = (a, b) => rec(a).due - rec(b).due;
+
+  const wrong = list.filter(x => rec(x) && rec(x).box === 0).sort(byDue);
+  if (wrong.length) return { item: wrong[0], why: "間違えた問題" };
+  const due = list.filter(x => isDue(x)).sort(byDue);
+  if (due.length) return { item: due[0], why: "復習" };
+  const fresh = list.filter(x => !rec(x));
+  if (fresh.length) return { item: fresh[0], why: "新規" };
+  return { item: list.sort(byDue)[0], why: "先取り復習" };
+}
+
+/* ---------- 出題 ---------- */
+const newSession = () => ({ group: "", level: 0, weak: false, recent: [], current: null, n: 0, ok: 0 });
+const session = { q: newSession(), w: newSession() };
+
+function wordChoices(item) {
+  const similar = SIMILAR_WORDS.filter(g => g.includes(item.word)).flat();
+  const usable = words.filter(w => w.meaning !== item.meaning && !similar.includes(w.word));
+  const ordered = [...shuffle(usable.filter(w => w.pos === item.pos)), ...shuffle(usable.filter(w => w.pos !== item.pos))];
+  const texts = [item.meaning];
+  for (const w of ordered) if (texts.length < 4 && !texts.includes(w.meaning)) texts.push(w.meaning);
+  return texts;
+}
+
+function nextQuestion(mode) {
+  const s = session[mode], p = pick(mode);
+  if (!p) { s.current = null; return; }
+  s.recent.push(p.item.id);
+  s.current = {
+    ...p,
+    choices: shuffle(mode === "q" ? p.item.choices : wordChoices(p.item)),
+    answer: mode === "q" ? p.item.answer : p.item.meaning,
+    chosen: null, nextText: ""
+  };
+}
+
+function answer(mode, choice) {
+  const s = session[mode], c = s.current;
+  if (!c || c.chosen !== null) return;
+  c.chosen = choice;
+  const correct = choice === c.answer;
+  s.n++;
+  if (correct) s.ok++;
+  const r = record(mode, c.item, correct);
+  const days = Math.round((r.due - dayStart().getTime()) / 86400000);
+  c.nextText = correct ? `次の復習: ${days <= 1 ? "明日" : days + "日後"}` : "数問あとにもう一度出題します";
+  render();
+  const btn = $(".next");
+  btn.focus({ preventScroll: true });
+  $(".feedback").scrollIntoView({ block: "nearest" });
+}
+
+function goNext(mode) {
+  nextQuestion(mode);
+  render();
+  window.scrollTo(0, 0);
+}
+
+/* ---------- 画面：問題演習・単語 ---------- */
+function quizView(mode) {
+  const m = MODES[mode], s = session[mode];
+  if (!s.current) nextQuestion(mode);
+  const c = s.current;
+
+  const select = (label, options, value, onPick) => h("label", {}, label,
+    h("select", { onchange: e => { onPick(e.target.value); goNext(mode); } },
+      options.map(([v, t]) => h("option", { value: v, selected: String(v) === String(value) }, t))));
+  const filters = h("div", { class: "filters" },
+    select(m.groupLabel, [["", "すべて"], ...groupsOf(mode).map(g => [g, g])], s.group, v => { s.group = v; }),
+    select("難易度", [[0, "すべて"], ...LEVELS.map(l => [l, l + "点レベル"])], s.level, v => { s.level = Number(v); }),
+    mode === "w" && select("出題範囲", [["", "すべての単語"], ["1", "苦手な単語だけ"]], s.weak ? "1" : "", v => { s.weak = !!v; }));
+
+  if (!c) return [h("h1", {}, m.title), filters, h("p", {}, "この条件に合う問題はありません。上の絞り込みを変えてください。")];
+
+  const it = c.item, done = c.chosen !== null, correct = c.chosen === c.answer;
+  let prompt;
+  if (mode === "q") {
+    const [before, ...after] = it.question.split("___");
+    prompt = h("p", { class: "sentence", lang: "en" }, before,
+      h("span", { class: "blank" }, done ? c.answer : "\u00a0"), after.join("___"));
+  } else {
+    prompt = h("p", { class: "sentence word", lang: "en" }, it.word);
+  }
+
+  const choices = h("div", { class: "choices" }, c.choices.map((text, i) => {
+    const isAns = done && text === c.answer, isMiss = done && text === c.chosen && !correct;
+    return h("button", {
+      class: "choice" + (isAns ? " ok" : isMiss ? " ng" : ""), disabled: done, onclick: () => answer(mode, text)
+    },
+      h("span", { class: "oval" }, "ABCD"[i]),
+      h("span", { class: "txt", lang: mode === "q" ? "en" : "ja" }, text),
+      isAns && h("span", { class: "mark" }, "正解"),
+      isMiss && h("span", { class: "mark" }, "あなたの回答"));
+  }));
+
+  let feedback = null;
+  if (done) {
+    const missed = mode === "w" && !correct && words.find(w => w.meaning === c.chosen);
+    feedback = h("div", { class: "feedback" },
+      h("div", { class: "panel", role: "status" },
+        h("div", { class: "verdict " + (correct ? "ok" : "ng") }, correct ? "○ 正解" : "× 不正解"),
+        mode === "q"
+          ? [h("p", {}, it.explanation || ""), it.translation && h("p", { class: "sub" }, "訳: " + it.translation)]
+          : [h("p", {}, `${it.word} … ${it.meaning}`),
+             it.example && h("p", {}, h("span", { lang: "en" }, it.example), h("br"), h("span", { class: "sub" }, it.exampleJa || "")),
+             missed && h("p", { class: "sub" }, `選んだ「${missed.meaning}」は ${missed.word} です。`)],
+        mode === "w" && h("p", {}, starButton(it)),
+        h("p", { class: "sub" }, c.nextText)),
+      h("button", { class: "primary next", onclick: () => goNext(mode) }, "次の問題へ"));
+  }
+
+  return [
+    h("h1", {}, m.title), filters,
+    h("div", { class: "meta" },
+      h("span", { class: "why" }, c.why), h("span", {}, it[m.group]), h("span", {}, it.level + "点レベル"),
+      s.n > 0 && h("span", { class: "tally" }, `今回 ${s.ok} / ${s.n} 正解`)),
+    prompt, choices, feedback];
+}
+
+/* ---------- 集計 ---------- */
+function totals() {
+  const all = Object.values(state.days);
+  let streak = 0;
+  // 今日まだ解いていなくても、昨日まで続いていれば連続とみなす
+  let i = state.days[dayKey(dayStart())] ? 0 : -1;
+  while (state.days[dayKey(dayStart(i))]) { streak++; i--; }
+  return { total: all.reduce((a, d) => a + d.n, 0), dayCount: all.length, streak, today: (state.days[dayKey(dayStart())] || { n: 0 }).n };
+}
+
+function groupStats(mode) {
+  const m = MODES[mode];
+  return groupsOf(mode).map(name => {
+    const recs = m.list.filter(x => x[m.group] === name).map(x => state.items[x.id]).filter(Boolean);
+    return { name, n: recs.reduce((a, r) => a + r.seen, 0), ok: recs.reduce((a, r) => a + r.ok, 0) };
+  });
+}
+
+/* 推定スコア
+   「実力がX点の人が、難易度Y点の問題に正解する確率」を式で決めておき（4択なので勘でも25%は当たる）、
+   直近の正誤にいちばん合うX点を 10〜990 の中から探す。回答が少ないうちは600点寄りになる。 */
+function estimateScore(log) {
+  if (log.length < SCORE_MIN) return null;
+  const grid = [];
+  for (let x = 10; x <= 990; x += 5) {
+    let lp = -((x - 600) ** 2) / (2 * 180 ** 2);
+    for (const a of log) {
+      const p = 0.25 + 0.75 / (1 + Math.exp(-(x - a.level) / 100));
+      lp += Math.log(a.ok ? p : 1 - p);
+    }
+    grid.push([x, lp]);
+  }
+  const max = Math.max(...grid.map(g => g[1]));
+  const w = grid.map(([x, lp]) => [x, Math.exp(lp - max)]);
+  const sum = w.reduce((a, g) => a + g[1], 0);
+  const mean = w.reduce((a, g) => a + g[0] * g[1], 0) / sum;
+  const sd = Math.sqrt(w.reduce((a, g) => a + (g[0] - mean) ** 2 * g[1], 0) / sum);
+  const r = v => Math.max(10, Math.min(990, Math.round(v / 5) * 5));
+  return { score: r(mean), low: r(mean - sd), high: r(mean + sd) };
+}
+
+/* ---------- 画面：ホーム ---------- */
+function statTiles(tiles) {
+  return h("div", { class: "stats" }, tiles.map(([label, value, unit]) =>
+    h("div", {}, h("span", {}, label), h("b", {}, value, h("span", {}, " " + unit)))));
+}
+function homeView() {
+  const t = totals();
+  const card = (mode, desc) => {
+    const m = MODES[mode];
+    const due = m.list.filter(x => isDue(x)).length;
+    const fresh = m.list.filter(x => !state.items[x.id]).length;
+    return h("section", { class: "panel start" },
+      h("div", {}, h("h2", {}, m.title), h("p", { class: "sub" }, desc),
+        h("p", {}, `復習 ${due}${m.unit}・未学習 ${fresh}${m.unit}`)),
+      h("button", { class: "primary", onclick: () => go(mode) }, due ? "復習から始める" : "始める"));
+  };
+  return [
+    h("h1", {}, "TOEIC 学習ノート"),
+    statTiles([["今日の回答", t.today, "問"], ["連続学習", t.streak, "日"], ["総回答数", t.total, "問"]]),
+    card("q", "Part 5形式の短文穴埋め"),
+    card("w", "英単語の意味を4択で確認"),
+    needsBackup() && h("section", { class: "panel start" },
+      h("div", {}, h("h2", {}, "履歴のバックアップ"),
+        h("p", { class: "sub" }, state.backupAt ? `前回のバックアップから${BACKUP_DAYS}日以上たちました。` : "まだバックアップがありません。ファイルに保存しておくと、履歴が消えても元に戻せます。")),
+      h("button", { class: "secondary", onclick: backup }, "バックアップを保存"))];
+}
+
+/* ---------- 画面：苦手な単語 ---------- */
+function weakView() {
+  const list = weakWords();
+  return [
+    h("h1", {}, `苦手な単語 ${list.length}語`),
+    h("p", { class: "sub" }, "間違えた単語が自動で集まり、日をおいて正解を重ねると外れます。☆で自分で登録した単語は、★を押して解除するまで残ります。"),
+    list.length
+      ? h("button", { class: "primary", onclick: () => {
+          Object.assign(session.w, { weak: true, group: "", level: 0, current: null });
+          go("w");
+        } }, "苦手な単語だけ練習する")
+      : h("p", {}, "まだありません。単語モードで間違えると、ここに集まります。"),
+    h("ul", { class: "word-list" }, list.map(w => h("li", {},
+      h("div", {}, h("b", { lang: "en" }, w.word), h("br"), w.meaning, h("br"),
+        h("span", { class: "sub" }, misses(w) ? `${state.items[w.id].seen}回中${misses(w)}回まちがい` : "自分で登録")),
+      starButton(w))))];
+}
+
+/* ---------- 画面：分析 ---------- */
+function barChart(stats) {
+  return h("div", { class: "bars" }, stats.map(s => h("div", { class: "bar-row" },
+    h("span", {}, s.name),
+    h("span", { class: "num" }, s.n ? [h("b", {}, pct(s.ok, s.n) + "%"), ` ${s.ok}/${s.n}問`] : "まだ回答なし"),
+    h("div", { class: "track", "aria-hidden": "true" },
+      s.ok > 0 && h("div", { class: "fill", style: `width:${s.ok / s.n * 100}%` })))));
+}
+function statsView() {
+  const t = totals(), log = state.log, est = estimateScore(log);
+  const pos = v => (v - 10) / 980 * 100 + "%";
+  const cats = groupStats("q");
+  const weak = cats.filter(c => c.n >= 3 && c.ok < c.n).sort((a, b) => a.ok / a.n - b.ok / b.n)[0];
+
+  const scorePanel = h("section", { class: "panel" },
+    h("div", { class: "sub" }, "推定スコア（あくまで目安）"),
+    est
+      ? [h("div", { class: "score" }, "約" + est.score + "点"),
+         h("div", {}, `考えられる幅: ${est.low}〜${est.high}点`),
+         h("div", { class: "scale", "aria-hidden": "true" },
+           h("i", { style: `left:${pos(est.low)};right:calc(100% - ${pos(est.high)})` }),
+           h("b", { style: `left:${pos(est.score)}` }),
+           LEVELS.map(l => h("span", { style: `left:${pos(l)}` }, l))),
+         h("p", {}, `直近${log.length}回答の正答率: ${pct(log.filter(a => a.ok).length, log.length)}%`)]
+      : h("p", {}, `あと${SCORE_MIN - log.length}問、問題演習に答えると表示されます。`),
+    h("p", { class: "sub", style: "margin:0" },
+      `Part 5形式の直近${SCORE_WINDOW}回答までの正誤と難易度から計算した、このアプリ独自の目安です。リスニングや長文読解は含まれず、実際のTOEICのスコアを保証するものではありません。同じ日の解き直しは計算に含めません。`));
+
+  return [
+    h("h1", {}, "弱点分析"),
+    scorePanel,
+    h("div", { style: "height:12px" }),
+    statTiles([["連続学習", t.streak, "日"], ["学習した日", t.dayCount, "日"], ["総回答数", t.total, "問"]]),
+    h("h2", {}, "問題演習のカテゴリ別正答率"),
+    h("section", { class: "panel" },
+      weak && h("div", { class: "weak" },
+        h("p", {}, `いちばんの弱点は「${weak.name}」です。`),
+        h("button", { class: "secondary", onclick: () => { Object.assign(session.q, { group: weak.name, level: 0, current: null }); go("q"); } }, "このカテゴリを練習")),
+      barChart(cats)),
+    h("h2", {}, "単語の品詞別正答率"),
+    h("section", { class: "panel" }, barChart(groupStats("w"))),
+    h("h2", {}, "履歴のバックアップ"),
+    h("section", { class: "panel" },
+      h("p", {}, "学習履歴をファイルに保存します。履歴が消えたときや別の端末に移すときは、「復元する」でそのファイルを選びます。"),
+      h("p", { class: "sub" }, "前回: " + (state.backupAt ? new Date(state.backupAt).toLocaleString("ja-JP") : "まだありません")),
+      h("div", { class: "actions" },
+        h("button", { class: "primary", onclick: backup }, "バックアップを保存"),
+        h("button", { class: "secondary", onclick: () => $("#restore-file").click() }, "復元する"),
+        h("input", { type: "file", id: "restore-file", accept: ".json,application/json", hidden: true,
+          onchange: e => { const f = e.target.files[0]; e.target.value = ""; restore(f); } }))),
+    h("button", { class: "secondary danger", onclick: resetAll }, "学習履歴をすべて消す")];
+}
+function resetAll() {
+  if (!confirm("学習履歴をすべて消します。元に戻せません。よろしいですか？")) return;
+  state = emptyState();
+  session.q = newSession();
+  session.w = newSession();
+  save();
+  render();
+}
+
+/* ---------- 画面の切り替え ---------- */
+let tab = "home";
+function render() {
+  const view = tab === "home" ? homeView() : tab === "stats" ? statsView() : tab === "weak" ? weakView() : quizView(tab);
+  $("#view").replaceChildren(...view.flat().filter(Boolean));
+  document.querySelectorAll("nav button").forEach(b => {
+    if (b.dataset.tab === tab) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current");
+  });
+}
+function go(name) { tab = name; render(); window.scrollTo(0, 0); }
+document.querySelectorAll("nav button").forEach(b => b.addEventListener("click", () => go(b.dataset.tab)));
+
+// パソコンでは 1〜4 または A〜D キーで回答できる（次の問題へは Enter）
+document.addEventListener("keydown", e => {
+  if (!session[tab] || e.ctrlKey || e.metaKey || e.altKey || e.target.tagName === "SELECT") return;
+  const c = session[tab].current, k = e.key.toLowerCase();
+  const i = k.length === 1 ? Math.max("1234".indexOf(k), "abcd".indexOf(k)) : -1;
+  if (c && c.chosen === null && i >= 0 && c.choices[i]) answer(tab, c.choices[i]);
+});
+// 別のタブで学習したときに記録をそろえる
+window.addEventListener("storage", e => { if (e.key === STORAGE_KEY || e.key === null) { state = load(); render(); } });
+
+render();
+</script>
+</body>
+</html>
