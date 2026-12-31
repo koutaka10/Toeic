@@ -85,9 +85,9 @@ nav button[aria-current] { color: var(--accent); border-top-color: var(--accent)
   text-align: left; background: var(--panel); border: 1px solid var(--line); border-radius: 10px;
 }
 .choice .txt { flex: 1; min-width: 0; overflow-wrap: anywhere; font-size: 1.05rem; }
-/* 記号はマークシートの楕円をイメージ */
+/* 選択肢の記号（丸） */
 .oval {
-  flex: none; width: 24px; height: 34px; border: 1.5px solid var(--sub); border-radius: 50%;
+  flex: 0 0 30px; width: 30px; height: 30px; line-height: 1; border: 1.5px solid var(--sub); border-radius: 50%;
   display: grid; place-items: center; font-size: .8rem; color: var(--sub);
 }
 .choice:not(:disabled):hover { border-color: var(--accent); }
@@ -106,6 +106,15 @@ nav button[aria-current] { color: var(--accent); border-top-color: var(--accent)
 .wrong li { margin-bottom: 4px; }
 .feedback .panel > :last-child { margin-bottom: 0; }
 .next { position: sticky; bottom: calc(var(--nav-h) + env(safe-area-inset-bottom) + 10px); width: 100%; margin-top: 14px; box-shadow: 0 0 0 8px var(--bg); }
+
+/* 制限時間モード */
+.timer { margin-bottom: 14px; }
+.timer .track2 { height: 8px; background: var(--panel2); border-radius: 4px; overflow: hidden; }
+.timer i { display: block; height: 100%; background: var(--accent); }
+.timer.low i { background: var(--bad); }
+.timer p { margin: 0 0 4px; font-variant-numeric: tabular-nums; }
+.search { width: 100%; height: 46px; padding: 0 12px; margin-bottom: 12px; font: inherit; font-size: 16px; color: var(--text); background: var(--panel); border: 1px solid var(--line); border-radius: 10px; }
+.toggle[aria-pressed="true"] { border-color: var(--accent); background: var(--panel2); color: var(--accent); font-weight: 700; }
 
 /* 分析画面 */
 .score { font-size: 3rem; font-weight: 700; line-height: 1.2; }
@@ -1860,6 +1869,7 @@ textarea { flex-basis: 100%; width: 100%; min-height: 84px; padding: 10px; font:
 "use strict";
 
 /* ---------- 設定（数字を変えると動きが変わります） ---------- */
+const TIME_LIMIT = 20;      // 制限時間モードの1問あたりの秒数
 const INTERVAL_DAYS = [0, 1, 3, 7, 14, 30, 60]; // n回続けて正解したら、何日後に再出題するか
 const RETRY_GAP = 4;        // 間違えた問題を再出題するまでに、間にはさむ問題数
 const SCORE_WINDOW = 50;    // 推定スコアに使う直近の回答数
@@ -2119,7 +2129,7 @@ function pick(mode) {
 }
 
 /* ---------- 出題 ---------- */
-const newSession = () => ({ group: "", level: 0, weak: false, recent: [], current: null, n: 0, ok: 0 });
+const newSession = () => ({ timed: null, group: "", level: 0, weak: false, recent: [], current: null, n: 0, ok: 0 });
 const session = { q: newSession(), w: newSession(), i: newSession() };
 
 // クイズの選択肢には主な意味（； より前）だけを出す
@@ -2133,8 +2143,8 @@ function wordChoices(mode, item) {
   return texts.slice(0, 4);
 }
 
-function nextQuestion(mode) {
-  const s = session[mode], p = pick(mode);
+function nextQuestion(mode, given) {
+  const s = session[mode], p = given || pick(mode);
   if (!p) { s.current = null; return; }
   s.recent.push(p.item.id);
   s.current = {
@@ -2148,11 +2158,14 @@ function nextQuestion(mode) {
 function answer(mode, choice) {
   const s = session[mode], c = s.current;
   if (!c || c.chosen !== null) return;
+  // 制限時間を過ぎてからの回答は、時間切れにする
+  if (c.deadline && Date.now() >= c.deadline) choice = "";
   c.chosen = choice;
   const correct = choice === c.answer;
   s.n++;
   if (correct) s.ok++;
   const r = record(mode, c.item, correct);
+  if (s.timed) s.timed.results.push({ level: c.item.level, ok: correct, timeout: choice === "" });
   const days = Math.round((r.due - dayStart().getTime()) / 86400000);
   c.nextText = correct ? `次の復習: ${days <= 1 ? "明日" : days + "日後"}` : "数問あとにもう一度出題します";
   render();
@@ -2162,7 +2175,10 @@ function answer(mode, choice) {
 }
 
 function goNext(mode) {
-  nextQuestion(mode);
+  const t = session[mode].timed;
+  if (!t) nextQuestion(mode);
+  else if (t.results.length < t.items.length) timedQuestion();
+  else { t.done = true; session[mode].current = null; }
   render();
   window.scrollTo(0, 0);
 }
@@ -2185,9 +2201,64 @@ function explanationOf(it) {
     it.translation && h("p", { class: "sub" }, "訳: " + it.translation)];
 }
 
+/* ---------- 制限時間モード（Part 5） ---------- */
+function startTimed(count) {
+  const s = session.q;
+  const pool = questions.filter(x => (!s.group || x.category === s.group) && (!s.level || x.level === s.level));
+  if (!pool.length) return;
+  s.timed = { items: shuffle(pool).slice(0, count), results: [], done: false };
+  timedQuestion();
+  render();
+  window.scrollTo(0, 0);
+}
+function timedQuestion() {
+  const t = session.q.timed;
+  nextQuestion("q", { item: t.items[t.results.length], why: `${t.results.length + 1} / ${t.items.length}問目` });
+  session.q.current.deadline = Date.now() + TIME_LIMIT * 1000;
+}
+function stopTimed() {
+  session.q.timed = null;
+  session.q.current = null;
+  render();
+  window.scrollTo(0, 0);
+}
+const secondsLeft = c => Math.max(0, Math.ceil((c.deadline - Date.now()) / 1000));
+function timerView(c) {
+  const left = secondsLeft(c);
+  return h("div", { class: "timer" + (left <= 5 ? " low" : ""), id: "timer" },
+    h("p", { role: "timer" }, `残り ${left} 秒`),
+    h("div", { class: "track2", "aria-hidden": "true" }, h("i", { style: `width:${Math.max(0, c.deadline - Date.now()) / (TIME_LIMIT * 10)}%` })));
+}
+setInterval(() => {
+  const c = session.q.current;
+  if (tab !== "q" || !session.q.timed || !c || c.chosen !== null) return;
+  if (Date.now() >= c.deadline) return answer("q", "");
+  const el = $("#timer");
+  if (el) el.replaceWith(timerView(c));
+}, 200);
+function timedResult() {
+  const t = session.q.timed;
+  const ok = t.results.filter(a => a.ok).length, late = t.results.filter(a => a.timeout).length;
+  const est = estimateScore(t.results);
+  return [
+    h("h1", {}, "制限時間モードの結果"),
+    h("section", { class: "panel" },
+      h("div", { class: "sub" }, "今回の推定スコア（あくまで目安）"),
+      est ? [h("div", { class: "score" }, "約" + est.score + "点"), h("p", {}, `考えられる幅: ${est.low}〜${est.high}点`)]
+        : h("p", {}, `推定スコアは${SCORE_MIN}問以上のセッションで表示します。`),
+      h("p", {}, `${t.results.length}問中 ${ok}問正解（${pct(ok, t.results.length)}%）・時間切れ ${late}問`),
+      h("p", { class: "sub" }, "今回の回答だけから、このアプリ独自の式で計算した目安です。実際のTOEICのスコアを保証するものではありません。問題数が少ないほど幅が大きくなります。")),
+    h("h2", {}, "今回の問題"),
+    h("section", { class: "panel" }, h("ul", { class: "word-list" }, t.items.slice(0, t.results.length).map((q, i) => h("li", {},
+      h("p", {}, (t.results[i].ok ? "○ " : "× "), h("span", { lang: "en" }, q.question.replace("___", "［" + q.answer + "］"))),
+      h("p", { class: "sub" }, q.explanation))))),
+    h("button", { class: "primary next", onclick: stopTimed }, "問題演習に戻る")];
+}
+
 /* ---------- 画面：問題演習・単語 ---------- */
 function quizView(mode) {
   const m = MODES[mode], s = session[mode];
+  if (s.timed && s.timed.done) return timedResult();
   if (!s.current) nextQuestion(mode);
   const c = s.current;
 
@@ -2211,6 +2282,13 @@ function quizView(mode) {
     prompt = h("div", {}, h("p", { class: "sentence word", lang: "en", style: "margin:0" }, it.word), h("div", { class: "tools", style: "margin-bottom:16px" }, speakButton(it)));
   }
 
+  const timedStart = mode === "q" && !s.timed && h("div", { class: "actions", style: "margin-bottom:16px" },
+    h("span", { class: "sub", style: "flex-basis:100%" }, `制限時間モード（1問${TIME_LIMIT}秒・上の絞り込みが使われます）`),
+    [10, 30].map(n => h("button", { class: "secondary", onclick: () => startTimed(n) }, `${n}問に挑戦`)));
+  const timedBar = s.timed && [
+    h("div", { class: "actions", style: "margin-bottom:12px" }, h("button", { class: "secondary", onclick: stopTimed }, "制限時間モードをやめる")),
+    !done && timerView(c)];
+
   const choices = h("div", { class: "choices" }, c.choices.map((text, i) => {
     const isAns = done && text === c.answer, isMiss = done && text === c.chosen && !correct;
     return h("button", {
@@ -2226,7 +2304,7 @@ function quizView(mode) {
   if (done) {
     feedback = h("div", { class: "feedback" },
       h("div", { class: "panel", role: "status" },
-        h("div", { class: "verdict " + (correct ? "ok" : "ng") }, correct ? "○ 正解" : "× 不正解"),
+        h("div", { class: "verdict " + (correct ? "ok" : "ng") }, correct ? "○ 正解" : c.chosen === "" ? "× 時間切れ" : "× 不正解"),
         mode === "q"
           ? explanationOf(it)
           : [h("p", {}, `${it.word} … ${it.meaning}`),
@@ -2235,11 +2313,12 @@ function quizView(mode) {
              nearList(it, c.chosen)],
         mode !== "q" && toolBar(it, { sound: false }),
         h("p", { class: "sub" }, c.nextText)),
-      h("button", { class: "primary next", onclick: () => goNext(mode) }, "次の問題へ"));
+      h("button", { class: "primary next", onclick: () => goNext(mode) },
+        s.timed && s.timed.results.length === s.timed.items.length ? "結果を見る" : "次の問題へ"));
   }
 
   return [
-    h("h1", {}, m.title), viewSwitch(mode), filters,
+    h("h1", {}, m.title), viewSwitch(mode), !s.timed && filters, timedStart, timedBar,
     h("div", { class: "meta" },
       h("span", { class: "why" }, c.why), h("span", {}, it[m.group]), h("span", {}, it.level + "点レベル"),
       s.n > 0 && h("span", { class: "tally" }, `今回 ${s.ok} / ${s.n} 正解`)),
@@ -2251,7 +2330,9 @@ const wordInfo = w => [
   w.ipa && h("p", { class: "sub ipa", lang: "en" }, w.ipa),
   w.derivatives && h("p", { class: "sub" }, "派生語: " + w.derivatives)];
 const vocabView = { w: "book", i: "book" };          // book = 単語帳、quiz = クイズ
-const book = { level: LEVELS[0], hide: false, shown: new Set() };
+const book = { level: LEVELS[0], hide: false, shown: new Set(), query: "" };
+// 画面を移ったら「意味を隠す」と検索は元に戻す
+function resetBook() { book.hide = false; book.shown.clear(); book.query = ""; }
 
 function segment(label, options, value, onPick) {
   return h("div", { class: "seg", role: "group", "aria-label": label }, options.map(([v, t]) =>
@@ -2259,11 +2340,12 @@ function segment(label, options, value, onPick) {
 }
 function viewSwitch(mode) {
   if (mode === "q") return null;
-  return segment("表示の切り替え", [["book", MODES[mode].book], ["quiz", "4択クイズ"]], vocabView[mode], v => { vocabView[mode] = v; });
+  return segment("表示の切り替え", [["book", MODES[mode].book], ["quiz", "4択クイズ"]], vocabView[mode], v => { vocabView[mode] = v; resetBook(); });
 }
 function startQuiz(mode, options) {
   if (options) Object.assign(session[mode], { weak: false, group: "", level: 0, current: null }, options);
   vocabView[mode] = "quiz";
+  resetBook();
   go(mode);
 }
 // 訳の部分。「意味を隠す」がオンなら、押すまで見えない
@@ -2276,25 +2358,44 @@ function meaningOf(w) {
 }
 function bookView(mode) {
   const m = MODES[mode];
-  const list = m.list.filter(w => w.level === book.level);
-  const learned = list.filter(w => state.items[w.id] && state.items[w.id].box >= GRADUATE_BOX).length;
-  let no = 0;
+  const results = h("div", {});
+  const row = (w, no, showLevel) => h("li", {},
+    h("p", {}, h("span", { class: "no" }, no), h("b", { lang: "en" }, w.word), showLevel && h("span", { class: "sub" }, `　${w.level}点`)),
+    wordInfo(w),
+    w.example && h("p", { lang: "en" }, w.example),
+    meaningOf(w), toolBar(w));
+  // 検索中は欄の外だけを作り直す（入力欄のカーソルが外れないように）
+  const draw = () => {
+    const q = book.query.trim().toLowerCase();
+    let no = 0, body;
+    if (q) {
+      const hit = m.list.filter(w => [w.word, w.meaning, w.derivatives].some(t => (t || "").toLowerCase().includes(q)));
+      body = [h("p", { role: "status" }, `全点数帯から${hit.length}件`),
+        h("ul", { class: "word-list" }, hit.map(w => row(w, ++no, true)))];
+    } else {
+      const list = m.list.filter(w => w.level === book.level);
+      const learned = list.filter(w => state.items[w.id] && state.items[w.id].box >= GRADUATE_BOX).length;
+      body = [
+        segment("点数帯", LEVELS.map(l => [l, l + "点"]), book.level, v => { book.level = v; book.shown.clear(); }),
+        h("p", {}, `${book.level}点レベル 全${list.length}${m.unit}・クイズで定着 ${learned}${m.unit}`),
+        h("div", { class: "actions" },
+          h("button", { class: "primary", onclick: () => startQuiz(mode, { level: book.level }) }, "この点数帯をクイズで確認")),
+        groupsOf(mode).map(g => {
+          const items = list.filter(w => w[m.group] === g);
+          return items.length ? [h("h2", {}, g), h("ul", { class: "word-list" }, items.map(w => row(w, ++no)))] : [];
+        })];
+    }
+    results.replaceChildren(...body.flat(Infinity).filter(Boolean));
+  };
+  draw();
   return [
     h("h1", {}, m.title), viewSwitch(mode),
-    segment("点数帯", LEVELS.map(l => [l, l + "点"]), book.level, v => { book.level = v; book.shown.clear(); }),
-    h("p", {}, `${book.level}点レベル 全${list.length}${m.unit}・クイズで定着 ${learned}${m.unit}`),
-    h("div", { class: "actions" },
-      h("button", { class: "primary", onclick: () => startQuiz(mode, { level: book.level }) }, "この点数帯をクイズで確認"),
-      h("button", { class: "secondary", "aria-pressed": String(book.hide), onclick: () => { book.hide = !book.hide; book.shown.clear(); render(); } },
-        book.hide ? "意味をすべて表示" : "意味を隠す")),
-    groupsOf(mode).map(g => {
-      const items = list.filter(w => w[m.group] === g);
-      return items.length ? [h("h2", {}, g), h("ul", { class: "word-list" }, items.map(w => h("li", {},
-        h("p", {}, h("span", { class: "no" }, ++no), h("b", { lang: "en" }, w.word)),
-        wordInfo(w),
-        w.example && h("p", { lang: "en" }, w.example),
-        meaningOf(w), toolBar(w))))] : [];
-    }).flat()];
+    h("input", { type: "search", class: "search", value: book.query, placeholder: `${m.title}・意味で検索`, "aria-label": `${m.title}を検索`,
+      autocomplete: "off", autocapitalize: "off", oninput: e => { book.query = e.target.value; draw(); } }),
+    h("div", { class: "actions", style: "margin-bottom:12px" },
+      h("button", { class: "secondary toggle", "aria-pressed": String(book.hide), onclick: () => { book.hide = !book.hide; book.shown.clear(); render(); } },
+        "意味を隠す：" + (book.hide ? "オン" : "オフ"))),
+    results];
 }
 
 /* ---------- 集計 ---------- */
@@ -2360,6 +2461,7 @@ function homeView() {
     card("q", "Part 5形式の短文穴埋め"),
     card("w", "英単語の意味を4択で確認"),
     card("i", "英熟語の意味を4択で確認"),
+    h("p", { class: "sub", style: "margin-top:16px" }, "学習記録は、この端末のこのブラウザの中にだけ保存されます。機種変更をするときは、前もって「分析」タブの「バックアップを保存」で書き出して、新しい端末で「復元する」を押してください。"),
     needsBackup() && h("section", { class: "panel start" },
       h("div", {}, h("h2", {}, "履歴のバックアップ"),
         h("p", { class: "sub" }, state.backupAt ? `前回のバックアップから${BACKUP_DAYS}日以上たちました。` : "まだバックアップがありません。ファイルに保存しておくと、履歴が消えても元に戻せます。")),
@@ -2426,7 +2528,7 @@ function statsView() {
     h("section", { class: "panel" },
       weak && h("div", { class: "weak" },
         h("p", {}, `いちばんの弱点は「${weak.name}」です。`),
-        h("button", { class: "secondary", onclick: () => { Object.assign(session.q, { group: weak.name, level: 0, current: null }); go("q"); } }, "このカテゴリを練習")),
+        h("button", { class: "secondary", onclick: () => { Object.assign(session.q, { group: weak.name, level: 0, current: null, timed: null }); go("q"); } }, "このカテゴリを練習")),
       barChart(cats)),
     h("h2", {}, "単語の品詞別正答率"),
     h("section", { class: "panel" }, barChart(groupStats("w"))),
@@ -2434,6 +2536,7 @@ function statsView() {
     h("section", { class: "panel" }, barChart(groupStats("i"))),
     h("h2", {}, "履歴のバックアップ"),
     h("section", { class: "panel" },
+      h("p", {}, h("b", {}, "学習記録はこの端末の中にだけ保存されています。機種変更のときは書き出しが必要です。")),
       h("p", {}, "学習履歴をファイルに保存します。履歴が消えたときや別の端末に移すときは、「復元する」でそのファイルを選びます。"),
       h("p", { class: "sub" }, "前回: " + (state.backupAt ? new Date(state.backupAt).toLocaleString("ja-JP") : "まだありません")),
       h("div", { class: "actions" },
@@ -2463,7 +2566,7 @@ function render() {
     if (b.dataset.tab === tab) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current");
   });
 }
-function go(name) { tab = name; render(); window.scrollTo(0, 0); }
+function go(name) { if (name !== tab) resetBook(); tab = name; render(); window.scrollTo(0, 0); }
 document.querySelectorAll("nav button").forEach(b => b.addEventListener("click", () => go(b.dataset.tab)));
 
 // パソコンでは 1〜4 または A〜D キーで回答できる（次の問題へは Enter）
