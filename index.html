@@ -10,7 +10,8 @@
     ① デザイン（CSS）
     ② 問題データ（JSON） … 「② 問題データ」で検索。問題を追加する場所
     ③ 単語データ（JSON） … 「③ 単語データ」で検索。単語を追加する場所
-    ④ プログラム（JavaScript）
+    ④ 熟語データ（JSON） … 「④ 熟語データ」で検索。熟語を追加する場所
+    ⑤ プログラム（JavaScript）
 -->
 
 <!-- ==================== ① デザイン（CSS） ==================== -->
@@ -45,7 +46,7 @@ nav {
 }
 nav button {
   flex: 1; max-width: 180px; height: var(--nav-h); background: none; border: 0;
-  border-top: 3px solid transparent; color: var(--sub); font-size: .9rem;
+  border-top: 3px solid transparent; color: var(--sub); font-size: .9rem; padding: 0 2px;
 }
 nav button[aria-current] { color: var(--accent); border-top-color: var(--accent); font-weight: 700; }
 
@@ -125,9 +126,24 @@ nav button[aria-current] { color: var(--accent); border-top-color: var(--accent)
 .star { min-width: 44px; min-height: 44px; padding: 4px 10px; background: none; border: 1px solid var(--line); border-radius: 10px; color: var(--sub); font-size: .85rem; }
 .star[aria-pressed="true"] { color: var(--accent); border-color: var(--accent); }
 .word-list { list-style: none; margin: 16px 0 0; padding: 0; }
-.word-list li { display: flex; align-items: center; gap: 12px; padding: 12px 0; border-top: 1px solid var(--line); }
-.word-list li > div { flex: 1; min-width: 0; overflow-wrap: anywhere; }
-.word-list b { font-family: Georgia, "Times New Roman", serif; font-size: 1.15rem; }
+.word-list li { padding: 14px 0; border-top: 1px solid var(--line); overflow-wrap: anywhere; }
+.word-list p { margin: 0 0 6px; }
+.word-list .no { display: inline-block; min-width: 2.2em; color: var(--sub); font-size: .85rem; font-variant-numeric: tabular-nums; }
+.word-list b { font-family: Georgia, "Times New Roman", serif; font-size: 1.25rem; }
+
+/* 発音・登録・メモのボタンとメモ欄 */
+.tools { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0; }
+.note { flex-basis: 100%; margin: 0; padding: 8px 12px; border-left: 3px solid var(--accent); background: var(--panel2); white-space: pre-wrap; font-size: .92rem; }
+textarea { flex-basis: 100%; width: 100%; min-height: 84px; padding: 10px; font: inherit; font-size: 16px; color: var(--text); background: var(--bg); border: 1px solid var(--accent); border-radius: 8px; }
+
+/* 単語帳／クイズ、点数帯の切り替え */
+.seg { display: flex; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; margin-bottom: 12px; }
+.seg button { flex: 1; min-height: 44px; padding: 4px; background: none; border: 0; color: var(--sub); font-size: .92rem; }
+.seg button + button { border-left: 1px solid var(--line); }
+.seg button[aria-pressed="true"] { background: var(--panel2); color: var(--accent); font-weight: 700; }
+.seg button:focus-visible { outline-offset: -3px; }
+/* 赤シート：隠した訳は、押すと見える */
+.cover { width: 100%; min-height: 44px; border: 1px dashed var(--line); border-radius: 8px; background: #452a2d; color: #f0c4bd; font-size: .85rem; }
 </style>
 </head>
 <body>
@@ -137,8 +153,9 @@ nav button[aria-current] { color: var(--accent); border-top-color: var(--accent)
 </main>
 <nav aria-label="画面の切り替え">
   <button data-tab="home">ホーム</button>
-  <button data-tab="q">問題演習</button>
+  <button data-tab="q">問題</button>
   <button data-tab="w">単語</button>
+  <button data-tab="i">熟語</button>
   <button data-tab="weak">苦手</button>
   <button data-tab="stats">分析</button>
 </nav>
@@ -1373,7 +1390,120 @@ nav button[aria-current] { color: var(--accent); border-top-color: var(--accent)
 ]
 </script>
 
-<!-- ==================== ④ プログラム（JavaScript） ==================== -->
+<!-- ==================== ④ 熟語データ（JSON） ====================
+  追加方法は単語データと同じ（word の欄に熟語を書く）。
+    type    … 動詞の熟語 / be＋形容詞の熟語 / 前置詞・副詞の熟語
+================================================================= -->
+<script type="application/json" id="idiom-data">
+[
+  { "id": "i001", "word": "look for", "type": "動詞の熟語", "meaning": "〜を探す", "level": 600, "example": "look for a new job", "exampleJa": "新しい仕事を探す" },
+  { "id": "i002", "word": "fill out", "type": "動詞の熟語", "meaning": "（用紙に）記入する", "level": 600, "example": "fill out the form", "exampleJa": "用紙に記入する" },
+  { "id": "i003", "word": "turn on", "type": "動詞の熟語", "meaning": "（電源などを）入れる", "level": 600, "example": "turn on the projector", "exampleJa": "プロジェクターの電源を入れる" },
+  { "id": "i004", "word": "turn off", "type": "動詞の熟語", "meaning": "（電源などを）切る", "level": 600, "example": "turn off the lights", "exampleJa": "電気を消す" },
+  { "id": "i005", "word": "pick up", "type": "動詞の熟語", "meaning": "受け取る、車で迎えに行く", "level": 600, "example": "pick up a package", "exampleJa": "荷物を受け取る" },
+  { "id": "i006", "word": "take off", "type": "動詞の熟語", "meaning": "離陸する", "level": 600, "example": "The plane took off on time.", "exampleJa": "飛行機は定刻に離陸した" },
+  { "id": "i007", "word": "check in", "type": "動詞の熟語", "meaning": "（ホテルなどで）宿泊・搭乗手続きをする", "level": 600, "example": "check in at the front desk", "exampleJa": "フロントで宿泊手続きをする" },
+  { "id": "i008", "word": "wait for", "type": "動詞の熟語", "meaning": "〜を待つ", "level": 600, "example": "wait for the bus", "exampleJa": "バスを待つ" },
+  { "id": "i009", "word": "pay for", "type": "動詞の熟語", "meaning": "〜の代金を払う", "level": 600, "example": "pay for the tickets", "exampleJa": "チケットの代金を払う" },
+  { "id": "i010", "word": "take part in", "type": "動詞の熟語", "meaning": "〜に参加する", "level": 600, "example": "take part in the training", "exampleJa": "研修に参加する" },
+  { "id": "i011", "word": "look forward to", "type": "動詞の熟語", "meaning": "〜を楽しみに待つ", "level": 600, "example": "look forward to your reply", "exampleJa": "お返事を楽しみに待つ" },
+  { "id": "i012", "word": "give up", "type": "動詞の熟語", "meaning": "あきらめる、やめる", "level": 600, "example": "give up smoking", "exampleJa": "たばこをやめる" },
+  { "id": "i013", "word": "put on", "type": "動詞の熟語", "meaning": "〜を身に着ける", "level": 600, "example": "put on a helmet", "exampleJa": "ヘルメットを着ける" },
+  { "id": "i014", "word": "take a break", "type": "動詞の熟語", "meaning": "休憩する", "level": 600, "example": "take a break for ten minutes", "exampleJa": "10分間休憩する" },
+  { "id": "i015", "word": "carry out", "type": "動詞の熟語", "meaning": "〜を実行する", "level": 730, "example": "carry out a survey", "exampleJa": "調査を実行する" },
+  { "id": "i016", "word": "put off", "type": "動詞の熟語", "meaning": "〜を先に延ばす", "level": 730, "example": "put off the meeting", "exampleJa": "会議を先に延ばす" },
+  { "id": "i017", "word": "call off", "type": "動詞の熟語", "meaning": "〜を中止する", "level": 730, "example": "call off the picnic", "exampleJa": "ピクニックを中止する" },
+  { "id": "i018", "word": "set up", "type": "動詞の熟語", "meaning": "〜を設置する、設立する", "level": 730, "example": "set up a new office", "exampleJa": "新しい事務所を設立する" },
+  { "id": "i019", "word": "run out of", "type": "動詞の熟語", "meaning": "〜を使い果たす", "level": 730, "example": "run out of paper", "exampleJa": "紙を使い果たす" },
+  { "id": "i020", "word": "deal with", "type": "動詞の熟語", "meaning": "〜に対処する", "level": 730, "example": "deal with complaints", "exampleJa": "苦情に対処する" },
+  { "id": "i021", "word": "apply for", "type": "動詞の熟語", "meaning": "〜に応募する、申し込む", "level": 730, "example": "apply for a position", "exampleJa": "職に応募する" },
+  { "id": "i022", "word": "look into", "type": "動詞の熟語", "meaning": "〜を調査する", "level": 730, "example": "look into the cause", "exampleJa": "原因を調査する" },
+  { "id": "i023", "word": "come up with", "type": "動詞の熟語", "meaning": "（案などを）思いつく", "level": 730, "example": "come up with a good idea", "exampleJa": "良い案を思いつく" },
+  { "id": "i024", "word": "keep up with", "type": "動詞の熟語", "meaning": "〜に遅れずについていく", "level": 730, "example": "keep up with the latest trends", "exampleJa": "最新の流行についていく" },
+  { "id": "i025", "word": "get along with", "type": "動詞の熟語", "meaning": "〜と仲良くやる", "level": 730, "example": "get along with coworkers", "exampleJa": "同僚と仲良くやる" },
+  { "id": "i026", "word": "take over", "type": "動詞の熟語", "meaning": "〜を引き継ぐ", "level": 730, "example": "take over the project", "exampleJa": "プロジェクトを引き継ぐ" },
+  { "id": "i027", "word": "make sure", "type": "動詞の熟語", "meaning": "必ず〜する、確かめる", "level": 730, "example": "make sure the door is locked", "exampleJa": "ドアに鍵がかかっているか確かめる" },
+  { "id": "i028", "word": "take advantage of", "type": "動詞の熟語", "meaning": "〜を利用する", "level": 730, "example": "take advantage of the sale", "exampleJa": "セールを利用する" },
+  { "id": "i029", "word": "sign up for", "type": "動詞の熟語", "meaning": "〜に登録する", "level": 730, "example": "sign up for a newsletter", "exampleJa": "メールマガジンに登録する" },
+  { "id": "i030", "word": "consist of", "type": "動詞の熟語", "meaning": "〜から成り立つ", "level": 730, "example": "consist of ten members", "exampleJa": "10人のメンバーから成る" },
+  { "id": "i031", "word": "account for", "type": "動詞の熟語", "meaning": "（割合を）占める", "level": 860, "example": "account for half of the sales", "exampleJa": "売上の半分を占める" },
+  { "id": "i032", "word": "abide by", "type": "動詞の熟語", "meaning": "（規則などを）守る", "level": 860, "example": "abide by the rules", "exampleJa": "規則を守る" },
+  { "id": "i033", "word": "dispose of", "type": "動詞の熟語", "meaning": "〜を処分する", "level": 860, "example": "dispose of old documents", "exampleJa": "古い書類を処分する" },
+  { "id": "i034", "word": "draw up", "type": "動詞の熟語", "meaning": "（文書を）作成する", "level": 860, "example": "draw up a contract", "exampleJa": "契約書を作成する" },
+  { "id": "i035", "word": "follow up on", "type": "動詞の熟語", "meaning": "〜のその後を確認する", "level": 860, "example": "follow up on an inquiry", "exampleJa": "問い合わせのその後を確認する" },
+  { "id": "i036", "word": "phase out", "type": "動詞の熟語", "meaning": "〜を段階的に廃止する", "level": 860, "example": "phase out the old model", "exampleJa": "旧モデルを段階的に廃止する" },
+  { "id": "i037", "word": "step down", "type": "動詞の熟語", "meaning": "（役職を）退く", "level": 860, "example": "step down as chairperson", "exampleJa": "議長を退く" },
+  { "id": "i038", "word": "refrain from", "type": "動詞の熟語", "meaning": "〜を控える", "level": 860, "example": "refrain from using your phone", "exampleJa": "電話の使用を控える" },
+  { "id": "i039", "word": "coincide with", "type": "動詞の熟語", "meaning": "〜と同時に起こる", "level": 860, "example": "coincide with the holiday", "exampleJa": "祝日と重なる" },
+  { "id": "i040", "word": "take into account", "type": "動詞の熟語", "meaning": "〜を考慮に入れる", "level": 860, "example": "take the cost into account", "exampleJa": "費用を考慮に入れる" },
+  { "id": "i041", "word": "live up to", "type": "動詞の熟語", "meaning": "（期待に）応える", "level": 860, "example": "live up to expectations", "exampleJa": "期待に応える" },
+  { "id": "i042", "word": "fall short of", "type": "動詞の熟語", "meaning": "〜に達しない", "level": 860, "example": "fall short of the target", "exampleJa": "目標に達しない" },
+  { "id": "i043", "word": "embark on", "type": "動詞の熟語", "meaning": "（新しいことに）乗り出す", "level": 860, "example": "embark on a new venture", "exampleJa": "新規事業に乗り出す" },
+  { "id": "i044", "word": "cut back on", "type": "動詞の熟語", "meaning": "〜を削減する", "level": 860, "example": "cut back on spending", "exampleJa": "支出を削減する" },
+  { "id": "i045", "word": "be able to", "type": "be＋形容詞の熟語", "meaning": "〜することができる", "level": 600, "example": "be able to speak English", "exampleJa": "英語を話すことができる" },
+  { "id": "i046", "word": "be interested in", "type": "be＋形容詞の熟語", "meaning": "〜に興味がある", "level": 600, "example": "be interested in marketing", "exampleJa": "マーケティングに興味がある" },
+  { "id": "i047", "word": "be late for", "type": "be＋形容詞の熟語", "meaning": "〜に遅れる", "level": 600, "example": "be late for work", "exampleJa": "仕事に遅れる" },
+  { "id": "i048", "word": "be ready for", "type": "be＋形容詞の熟語", "meaning": "〜の準備ができている", "level": 600, "example": "be ready for the presentation", "exampleJa": "発表の準備ができている" },
+  { "id": "i049", "word": "be famous for", "type": "be＋形容詞の熟語", "meaning": "〜で有名である", "level": 600, "example": "be famous for its seafood", "exampleJa": "海産物で有名である" },
+  { "id": "i050", "word": "be full of", "type": "be＋形容詞の熟語", "meaning": "〜でいっぱいである", "level": 600, "example": "be full of boxes", "exampleJa": "箱でいっぱいである" },
+  { "id": "i051", "word": "be afraid of", "type": "be＋形容詞の熟語", "meaning": "〜を恐れる", "level": 600, "example": "be afraid of making mistakes", "exampleJa": "間違えることを恐れる" },
+  { "id": "i052", "word": "be different from", "type": "be＋形容詞の熟語", "meaning": "〜と異なる", "level": 600, "example": "be different from the sample", "exampleJa": "見本と異なる" },
+  { "id": "i053", "word": "be good at", "type": "be＋形容詞の熟語", "meaning": "〜が得意である", "level": 600, "example": "be good at math", "exampleJa": "数学が得意である" },
+  { "id": "i054", "word": "be responsible for", "type": "be＋形容詞の熟語", "meaning": "〜に責任がある、〜を担当する", "level": 730, "example": "be responsible for hiring", "exampleJa": "採用を担当する" },
+  { "id": "i055", "word": "be aware of", "type": "be＋形容詞の熟語", "meaning": "〜に気づいている", "level": 730, "example": "be aware of the risk", "exampleJa": "危険に気づいている" },
+  { "id": "i056", "word": "be satisfied with", "type": "be＋形容詞の熟語", "meaning": "〜に満足している", "level": 730, "example": "be satisfied with the service", "exampleJa": "サービスに満足している" },
+  { "id": "i057", "word": "be likely to", "type": "be＋形容詞の熟語", "meaning": "〜しそうである", "level": 730, "example": "be likely to rise", "exampleJa": "上がりそうである" },
+  { "id": "i058", "word": "be based on", "type": "be＋形容詞の熟語", "meaning": "〜に基づいている", "level": 730, "example": "be based on facts", "exampleJa": "事実に基づいている" },
+  { "id": "i059", "word": "be capable of", "type": "be＋形容詞の熟語", "meaning": "〜する能力がある", "level": 730, "example": "be capable of leading a team", "exampleJa": "チームを率いる能力がある" },
+  { "id": "i060", "word": "be involved in", "type": "be＋形容詞の熟語", "meaning": "〜に関わっている", "level": 730, "example": "be involved in the project", "exampleJa": "プロジェクトに関わっている" },
+  { "id": "i061", "word": "be known as", "type": "be＋形容詞の熟語", "meaning": "〜として知られている", "level": 730, "example": "be known as a tourist city", "exampleJa": "観光都市として知られている" },
+  { "id": "i062", "word": "be equipped with", "type": "be＋形容詞の熟語", "meaning": "〜を備えている", "level": 730, "example": "be equipped with a camera", "exampleJa": "カメラを備えている" },
+  { "id": "i063", "word": "be subject to", "type": "be＋形容詞の熟語", "meaning": "〜の影響を受けることがある", "level": 860, "example": "be subject to change", "exampleJa": "変更されることがある" },
+  { "id": "i064", "word": "be entitled to", "type": "be＋形容詞の熟語", "meaning": "〜を受ける権利がある", "level": 860, "example": "be entitled to paid leave", "exampleJa": "有給休暇を取る権利がある" },
+  { "id": "i065", "word": "be committed to", "type": "be＋形容詞の熟語", "meaning": "〜に全力で取り組んでいる", "level": 860, "example": "be committed to quality", "exampleJa": "品質に全力で取り組んでいる" },
+  { "id": "i066", "word": "be reluctant to", "type": "be＋形容詞の熟語", "meaning": "〜したがらない", "level": 860, "example": "be reluctant to change jobs", "exampleJa": "転職したがらない" },
+  { "id": "i067", "word": "be compatible with", "type": "be＋形容詞の熟語", "meaning": "〜と互換性がある", "level": 860, "example": "be compatible with most devices", "exampleJa": "ほとんどの機器と互換性がある" },
+  { "id": "i068", "word": "be accustomed to", "type": "be＋形容詞の熟語", "meaning": "〜に慣れている", "level": 860, "example": "be accustomed to working at night", "exampleJa": "夜間勤務に慣れている" },
+  { "id": "i069", "word": "be accountable for", "type": "be＋形容詞の熟語", "meaning": "〜の説明責任を負う", "level": 860, "example": "be accountable for the results", "exampleJa": "結果の説明責任を負う" },
+  { "id": "i070", "word": "be in charge of", "type": "be＋形容詞の熟語", "meaning": "〜を取り仕切っている", "level": 860, "example": "be in charge of the event", "exampleJa": "イベントを取り仕切っている" },
+  { "id": "i071", "word": "on time", "type": "前置詞・副詞の熟語", "meaning": "時間どおりに", "level": 600, "example": "arrive on time", "exampleJa": "時間どおりに着く" },
+  { "id": "i072", "word": "in front of", "type": "前置詞・副詞の熟語", "meaning": "〜の前に", "level": 600, "example": "in front of the station", "exampleJa": "駅の前に" },
+  { "id": "i073", "word": "next to", "type": "前置詞・副詞の熟語", "meaning": "〜の隣に", "level": 600, "example": "next to the bank", "exampleJa": "銀行の隣に" },
+  { "id": "i074", "word": "at least", "type": "前置詞・副詞の熟語", "meaning": "少なくとも", "level": 600, "example": "at least two hours", "exampleJa": "少なくとも2時間" },
+  { "id": "i075", "word": "for example", "type": "前置詞・副詞の熟語", "meaning": "例えば", "level": 600, "example": "for example, on weekends", "exampleJa": "例えば、週末に" },
+  { "id": "i076", "word": "because of", "type": "前置詞・副詞の熟語", "meaning": "〜のために（原因）", "level": 600, "example": "because of the snow", "exampleJa": "雪のために" },
+  { "id": "i077", "word": "instead of", "type": "前置詞・副詞の熟語", "meaning": "〜の代わりに", "level": 600, "example": "tea instead of coffee", "exampleJa": "コーヒーの代わりに紅茶" },
+  { "id": "i078", "word": "by mistake", "type": "前置詞・副詞の熟語", "meaning": "誤って", "level": 600, "example": "open the letter by mistake", "exampleJa": "誤って手紙を開ける" },
+  { "id": "i079", "word": "at first", "type": "前置詞・副詞の熟語", "meaning": "最初は", "level": 600, "example": "difficult at first", "exampleJa": "最初は難しい" },
+  { "id": "i080", "word": "in time for", "type": "前置詞・副詞の熟語", "meaning": "〜に間に合って", "level": 600, "example": "in time for the meeting", "exampleJa": "会議に間に合って" },
+  { "id": "i081", "word": "on foot", "type": "前置詞・副詞の熟語", "meaning": "徒歩で", "level": 600, "example": "go to the office on foot", "exampleJa": "徒歩で会社に行く" },
+  { "id": "i082", "word": "out of order", "type": "前置詞・副詞の熟語", "meaning": "故障中で", "level": 600, "example": "The elevator is out of order.", "exampleJa": "エレベーターは故障中だ" },
+  { "id": "i083", "word": "according to", "type": "前置詞・副詞の熟語", "meaning": "〜によると", "level": 730, "example": "according to the report", "exampleJa": "報告書によると" },
+  { "id": "i084", "word": "in addition to", "type": "前置詞・副詞の熟語", "meaning": "〜に加えて", "level": 730, "example": "in addition to the salary", "exampleJa": "給料に加えて" },
+  { "id": "i085", "word": "in advance", "type": "前置詞・副詞の熟語", "meaning": "前もって", "level": 730, "example": "book in advance", "exampleJa": "前もって予約する" },
+  { "id": "i086", "word": "on behalf of", "type": "前置詞・副詞の熟語", "meaning": "〜を代表して", "level": 730, "example": "on behalf of the company", "exampleJa": "会社を代表して" },
+  { "id": "i087", "word": "in spite of", "type": "前置詞・副詞の熟語", "meaning": "〜にもかかわらず", "level": 730, "example": "in spite of the rain", "exampleJa": "雨にもかかわらず" },
+  { "id": "i088", "word": "as soon as possible", "type": "前置詞・副詞の熟語", "meaning": "できるだけ早く", "level": 730, "example": "reply as soon as possible", "exampleJa": "できるだけ早く返信する" },
+  { "id": "i089", "word": "in case of", "type": "前置詞・副詞の熟語", "meaning": "〜の場合には", "level": 730, "example": "in case of fire", "exampleJa": "火災の場合には" },
+  { "id": "i090", "word": "regardless of", "type": "前置詞・副詞の熟語", "meaning": "〜に関係なく", "level": 730, "example": "regardless of age", "exampleJa": "年齢に関係なく" },
+  { "id": "i091", "word": "at no charge", "type": "前置詞・副詞の熟語", "meaning": "無料で", "level": 730, "example": "be delivered at no charge", "exampleJa": "無料で配達される" },
+  { "id": "i092", "word": "on average", "type": "前置詞・副詞の熟語", "meaning": "平均して", "level": 730, "example": "on average, eight hours a day", "exampleJa": "平均して1日8時間" },
+  { "id": "i093", "word": "under construction", "type": "前置詞・副詞の熟語", "meaning": "建設中で", "level": 730, "example": "The bridge is under construction.", "exampleJa": "その橋は建設中だ" },
+  { "id": "i094", "word": "in person", "type": "前置詞・副詞の熟語", "meaning": "（電話などでなく）直接会って", "level": 730, "example": "apply in person", "exampleJa": "直接出向いて応募する" },
+  { "id": "i095", "word": "in accordance with", "type": "前置詞・副詞の熟語", "meaning": "（規則などに）従って", "level": 860, "example": "in accordance with the law", "exampleJa": "法律に従って" },
+  { "id": "i096", "word": "prior to", "type": "前置詞・副詞の熟語", "meaning": "〜より前に", "level": 860, "example": "prior to departure", "exampleJa": "出発より前に" },
+  { "id": "i097", "word": "in lieu of", "type": "前置詞・副詞の熟語", "meaning": "（正式なものに）代えて", "level": 860, "example": "a gift card in lieu of a refund", "exampleJa": "返金に代わるギフトカード" },
+  { "id": "i098", "word": "on short notice", "type": "前置詞・副詞の熟語", "meaning": "急な知らせで", "level": 860, "example": "cancel on short notice", "exampleJa": "急に取り消す" },
+  { "id": "i099", "word": "with regard to", "type": "前置詞・副詞の熟語", "meaning": "〜に関して", "level": 860, "example": "with regard to your order", "exampleJa": "ご注文に関して" },
+  { "id": "i100", "word": "in the event of", "type": "前置詞・副詞の熟語", "meaning": "万一〜が起きたら", "level": 860, "example": "in the event of an emergency", "exampleJa": "万一緊急事態が起きたら" },
+  { "id": "i101", "word": "by means of", "type": "前置詞・副詞の熟語", "meaning": "〜という手段で", "level": 860, "example": "by means of a survey", "exampleJa": "調査という手段で" },
+  { "id": "i102", "word": "ahead of schedule", "type": "前置詞・副詞の熟語", "meaning": "予定より早く", "level": 860, "example": "finish ahead of schedule", "exampleJa": "予定より早く終わる" },
+  { "id": "i103", "word": "at the expense of", "type": "前置詞・副詞の熟語", "meaning": "〜を犠牲にして", "level": 860, "example": "at the expense of quality", "exampleJa": "品質を犠牲にして" },
+  { "id": "i104", "word": "for the time being", "type": "前置詞・副詞の熟語", "meaning": "当分の間", "level": 860, "example": "stay here for the time being", "exampleJa": "当分の間ここにいる" }
+]
+</script>
+
+<!-- ==================== ⑤ プログラム（JavaScript） ==================== -->
 <script>
 "use strict";
 
@@ -1401,7 +1531,14 @@ const SIMILAR_WORDS = [
   "headquarters branch department", "carefully thoroughly", "reliable valid", "complete compile",
   "recently currently", "expense invoice receipt estimate", "eligible available", "policy compliance",
   "prospective upcoming", "employee colleague", "significantly thoroughly relatively"
-].map(s => s.split(" "));
+].map(s => s.split(" ")).concat([
+  ["be able to", "be capable of", "be good at"], ["be responsible for", "be in charge of", "be accountable for", "be involved in"],
+  ["be famous for", "be known as"], ["be likely to", "be ready for"], ["put off", "call off"], ["take part in", "sign up for", "apply for"],
+  ["carry out", "deal with", "embark on"], ["look for", "look into", "follow up on"], ["because of", "by means of"],
+  ["in case of", "in the event of"], ["instead of", "in lieu of", "on behalf of"], ["according to", "in accordance with", "with regard to"],
+  ["on time", "in time for", "ahead of schedule"], ["in advance", "prior to", "ahead of schedule"], ["give up", "phase out", "step down", "call off"],
+  ["set up", "draw up"], ["next to", "in front of"], ["be aware of", "be accustomed to"], ["be subject to", "be entitled to"]
+]);
 
 /* ---------- 小さな道具 ---------- */
 const $ = s => document.querySelector(s);
@@ -1471,9 +1608,13 @@ const questions = readData("question-data", "問題データ", q =>
 const words = readData("word-data", "単語データ", w =>
   !w.word || !w.pos || !w.meaning ? "word / pos / meaning のどれかがありません" : "");
 
+const idioms = readData("idiom-data", "熟語データ", w =>
+  !w.word || !w.type || !w.meaning ? "word / type / meaning のどれかがありません" : "");
+
 const MODES = {
   q: { title: "問題演習", list: questions, group: "category", groupLabel: "カテゴリ", unit: "問" },
-  w: { title: "単語", list: words, group: "pos", groupLabel: "品詞", unit: "語" }
+  w: { title: "単語", list: words, group: "pos", groupLabel: "品詞", unit: "語", book: "単語帳" },
+  i: { title: "熟語", list: idioms, group: "type", groupLabel: "種類", unit: "個", book: "熟語帳" }
 };
 const groupsOf = mode => [...new Set(MODES[mode].list.map(x => x[MODES[mode].group]))];
 
@@ -1481,12 +1622,13 @@ const groupsOf = mode => [...new Set(MODES[mode].list.map(x => x[MODES[mode].gro
    items: 問題ごとの記録 { box: 連続正解の段階, due: 次の出題日時, seen: 回答数, ok: 正解数, last: 最後に答えた日 }
    log  : Part 5 の直近の回答（推定スコア用）
    days : 日付ごとの回答数
-   stars: 自分で「苦手」に入れた単語    backupAt: 最後にバックアップした日時           */
-const emptyState = () => ({ items: {}, log: [], days: {}, stars: {}, backupAt: 0 });
+   stars: 自分で「苦手」に入れた単語・熟語    notes: 単語・熟語につけたメモ
+     backupAt: 最後にバックアップした日時           */
+const emptyState = () => ({ items: {}, log: [], days: {}, stars: {}, notes: {}, backupAt: 0 });
 const isObj = x => !!x && typeof x === "object" && !Array.isArray(x);
 const isNum = x => Number.isFinite(x);
 function isValidState(s) {
-  return isObj(s) && isObj(s.items) && Array.isArray(s.log) && isObj(s.days) && (s.stars === undefined || isObj(s.stars))
+  return isObj(s) && isObj(s.items) && Array.isArray(s.log) && isObj(s.days) && (s.stars === undefined || isObj(s.stars)) && (s.notes === undefined || isObj(s.notes))
     && Object.values(s.items).every(r => isObj(r) && [r.box, r.due, r.seen, r.ok].every(isNum) && r.box >= 0 && r.box < INTERVAL_DAYS.length)
     && s.log.every(a => isObj(a) && isNum(a.level))
     && Object.values(s.days).every(d => isObj(d) && isNum(d.n) && isNum(d.ok));
@@ -1532,6 +1674,7 @@ async function restore(file) {
   state = { ...emptyState(), ...data.state };
   session.q = newSession();
   session.w = newSession();
+  session.i = newSession();
   save();
   render();
 }
@@ -1541,14 +1684,47 @@ const needsBackup = () => totals().total >= 30 && Date.now() - state.backupAt > 
 const misses = w => { const r = state.items[w.id]; return r ? r.seen - r.ok : 0; };
 const isAutoWeak = w => misses(w) > 0 && state.items[w.id].box < GRADUATE_BOX;
 const isWeak = w => !!state.stars[w.id] || isAutoWeak(w);
-const weakWords = () => words.filter(isWeak).sort((a, b) => misses(b) - misses(a));
-function starButton(w) {
-  const on = !!state.stars[w.id];
-  return h("button", { class: "star", "aria-pressed": String(on), "aria-label": `${w.word} を苦手に登録`, onclick: () => {
-    if (on) delete state.stars[w.id]; else state.stars[w.id] = true;
-    save();
-    render();
-  } }, on ? "★ 登録済み" : "☆ 登録");
+const weakWords = mode => MODES[mode].list.filter(isWeak).sort((a, b) => misses(b) - misses(a));
+
+/* ---------- 発音（端末に入っている読み上げ音声を使う） ---------- */
+let utterance = null;
+function speak(text) {
+  speechSynthesis.cancel();
+  utterance = new SpeechSynthesisUtterance(text);
+  utterance.lang = "en-US";
+  utterance.rate = 0.9;
+  speechSynthesis.speak(utterance);
+}
+function speakButton(w) {
+  if (!("speechSynthesis" in window)) return null;
+  return h("button", { class: "star", "aria-label": `${w.word} の発音を聞く`, onclick: () => speak(w.word) }, "▶ 発音");
+}
+
+/* ---------- 単語につける道具：発音・苦手登録・メモ ---------- */
+function toolBar(w, { editing = false, onChange, sound = true } = {}) {
+  const redraw = edit => {
+    if (onChange && !edit) return onChange();
+    const next = toolBar(w, { editing: edit, onChange, sound });
+    bar.replaceWith(next);
+    if (edit) next.querySelector("textarea").focus();
+  };
+  const on = !!state.stars[w.id], note = state.notes[w.id];
+  const bar = h("div", { class: "tools" },
+    sound && speakButton(w),
+    h("button", { class: "star", "aria-pressed": String(on), "aria-label": `${w.word} を苦手に登録`, onclick: () => {
+      if (on) delete state.stars[w.id]; else state.stars[w.id] = true;
+      save();
+      redraw(false);
+    } }, on ? "★ 登録済み" : "☆ 登録"),
+    h("button", { class: "star", "aria-expanded": String(editing), onclick: () => redraw(!editing) },
+      editing ? "メモを閉じる" : note ? "メモを直す" : "＋ メモ"),
+    editing
+      ? h("textarea", { "aria-label": `${w.word} のメモ`, maxlength: "500", placeholder: "自由にメモ（自動で保存されます）", oninput: e => {
+          if (e.target.value.trim()) state.notes[w.id] = e.target.value; else delete state.notes[w.id];
+          save();
+        } }, note || "")
+      : note && h("p", { class: "note" }, note));
+  return bar;
 }
 
 /* ---------- 間隔反復（SRS） ---------- */
@@ -1604,12 +1780,13 @@ function pick(mode) {
 
 /* ---------- 出題 ---------- */
 const newSession = () => ({ group: "", level: 0, weak: false, recent: [], current: null, n: 0, ok: 0 });
-const session = { q: newSession(), w: newSession() };
+const session = { q: newSession(), w: newSession(), i: newSession() };
 
-function wordChoices(item) {
+function wordChoices(mode, item) {
+  const { list, group } = MODES[mode];
   const similar = SIMILAR_WORDS.filter(g => g.includes(item.word)).flat();
-  const usable = words.filter(w => w.meaning !== item.meaning && !similar.includes(w.word));
-  const ordered = [...shuffle(usable.filter(w => w.pos === item.pos)), ...shuffle(usable.filter(w => w.pos !== item.pos))];
+  const usable = list.filter(w => w.meaning !== item.meaning && !similar.includes(w.word));
+  const ordered = [...shuffle(usable.filter(w => w[group] === item[group])), ...shuffle(usable.filter(w => w[group] !== item[group]))];
   const texts = [item.meaning];
   for (const w of ordered) if (texts.length < 4 && !texts.includes(w.meaning)) texts.push(w.meaning);
   return texts;
@@ -1621,7 +1798,7 @@ function nextQuestion(mode) {
   s.recent.push(p.item.id);
   s.current = {
     ...p,
-    choices: shuffle(mode === "q" ? p.item.choices : wordChoices(p.item)),
+    choices: shuffle(mode === "q" ? p.item.choices : wordChoices(mode, p.item)),
     answer: mode === "q" ? p.item.answer : p.item.meaning,
     chosen: null, nextText: ""
   };
@@ -1661,9 +1838,9 @@ function quizView(mode) {
   const filters = h("div", { class: "filters" },
     select(m.groupLabel, [["", "すべて"], ...groupsOf(mode).map(g => [g, g])], s.group, v => { s.group = v; }),
     select("難易度", [[0, "すべて"], ...LEVELS.map(l => [l, l + "点レベル"])], s.level, v => { s.level = Number(v); }),
-    mode === "w" && select("出題範囲", [["", "すべての単語"], ["1", "苦手な単語だけ"]], s.weak ? "1" : "", v => { s.weak = !!v; }));
+    mode !== "q" && select("出題範囲", [["", "すべて"], ["1", "苦手だけ"]], s.weak ? "1" : "", v => { s.weak = !!v; }));
 
-  if (!c) return [h("h1", {}, m.title), filters, h("p", {}, "この条件に合う問題はありません。上の絞り込みを変えてください。")];
+  if (!c) return [h("h1", {}, m.title), viewSwitch(mode), filters, h("p", {}, "この条件に合う問題はありません。上の絞り込みを変えてください。")];
 
   const it = c.item, done = c.chosen !== null, correct = c.chosen === c.answer;
   let prompt;
@@ -1672,7 +1849,7 @@ function quizView(mode) {
     prompt = h("p", { class: "sentence", lang: "en" }, before,
       h("span", { class: "blank" }, done ? c.answer : "\u00a0"), after.join("___"));
   } else {
-    prompt = h("p", { class: "sentence word", lang: "en" }, it.word);
+    prompt = h("div", {}, h("p", { class: "sentence word", lang: "en", style: "margin:0" }, it.word), h("div", { class: "tools", style: "margin-bottom:16px" }, speakButton(it)));
   }
 
   const choices = h("div", { class: "choices" }, c.choices.map((text, i) => {
@@ -1688,7 +1865,7 @@ function quizView(mode) {
 
   let feedback = null;
   if (done) {
-    const missed = mode === "w" && !correct && words.find(w => w.meaning === c.chosen);
+    const missed = mode !== "q" && !correct && m.list.find(w => w.meaning === c.chosen);
     feedback = h("div", { class: "feedback" },
       h("div", { class: "panel", role: "status" },
         h("div", { class: "verdict " + (correct ? "ok" : "ng") }, correct ? "○ 正解" : "× 不正解"),
@@ -1697,17 +1874,64 @@ function quizView(mode) {
           : [h("p", {}, `${it.word} … ${it.meaning}`),
              it.example && h("p", {}, h("span", { lang: "en" }, it.example), h("br"), h("span", { class: "sub" }, it.exampleJa || "")),
              missed && h("p", { class: "sub" }, `選んだ「${missed.meaning}」は ${missed.word} です。`)],
-        mode === "w" && h("p", {}, starButton(it)),
+        mode !== "q" && toolBar(it, { sound: false }),
         h("p", { class: "sub" }, c.nextText)),
       h("button", { class: "primary next", onclick: () => goNext(mode) }, "次の問題へ"));
   }
 
   return [
-    h("h1", {}, m.title), filters,
+    h("h1", {}, m.title), viewSwitch(mode), filters,
     h("div", { class: "meta" },
       h("span", { class: "why" }, c.why), h("span", {}, it[m.group]), h("span", {}, it.level + "点レベル"),
       s.n > 0 && h("span", { class: "tally" }, `今回 ${s.ok} / ${s.n} 正解`)),
     prompt, choices, feedback];
+}
+
+/* ---------- 画面：単語帳・熟語帳 ---------- */
+const vocabView = { w: "book", i: "book" };          // book = 単語帳、quiz = クイズ
+const book = { level: LEVELS[0], hide: false, shown: new Set() };
+
+function segment(label, options, value, onPick) {
+  return h("div", { class: "seg", role: "group", "aria-label": label }, options.map(([v, t]) =>
+    h("button", { "aria-pressed": String(v === value), onclick: () => { onPick(v); render(); } }, t)));
+}
+function viewSwitch(mode) {
+  if (mode === "q") return null;
+  return segment("表示の切り替え", [["book", MODES[mode].book], ["quiz", "4択クイズ"]], vocabView[mode], v => { vocabView[mode] = v; });
+}
+function startQuiz(mode, options) {
+  if (options) Object.assign(session[mode], { weak: false, group: "", level: 0, current: null }, options);
+  vocabView[mode] = "quiz";
+  go(mode);
+}
+// 訳の部分。「意味を隠す」がオンなら、押すまで見えない
+function meaningOf(w) {
+  if (book.hide && !book.shown.has(w.id)) {
+    const cover = h("button", { class: "cover", onclick: () => { book.shown.add(w.id); cover.replaceWith(meaningOf(w)); } }, "タップして意味を見る");
+    return cover;
+  }
+  return h("div", {}, w.exampleJa && h("p", { class: "sub" }, w.exampleJa), h("p", { style: "font-weight:700" }, w.meaning));
+}
+function bookView(mode) {
+  const m = MODES[mode];
+  const list = m.list.filter(w => w.level === book.level);
+  const learned = list.filter(w => state.items[w.id] && state.items[w.id].box >= GRADUATE_BOX).length;
+  let no = 0;
+  return [
+    h("h1", {}, m.title), viewSwitch(mode),
+    segment("点数帯", LEVELS.map(l => [l, l + "点"]), book.level, v => { book.level = v; book.shown.clear(); }),
+    h("p", {}, `${book.level}点レベル 全${list.length}${m.unit}・クイズで定着 ${learned}${m.unit}`),
+    h("div", { class: "actions" },
+      h("button", { class: "primary", onclick: () => startQuiz(mode, { level: book.level }) }, "この点数帯をクイズで確認"),
+      h("button", { class: "secondary", "aria-pressed": String(book.hide), onclick: () => { book.hide = !book.hide; book.shown.clear(); render(); } },
+        book.hide ? "意味をすべて表示" : "意味を隠す")),
+    groupsOf(mode).map(g => {
+      const items = list.filter(w => w[m.group] === g);
+      return items.length ? [h("h2", {}, g), h("ul", { class: "word-list" }, items.map(w => h("li", {},
+        h("p", {}, h("span", { class: "no" }, ++no), h("b", { lang: "en" }, w.word)),
+        w.example && h("p", { lang: "en" }, w.example),
+        meaningOf(w), toolBar(w))))] : [];
+    }).flat()];
 }
 
 /* ---------- 集計 ---------- */
@@ -1765,35 +1989,40 @@ function homeView() {
     return h("section", { class: "panel start" },
       h("div", {}, h("h2", {}, m.title), h("p", { class: "sub" }, desc),
         h("p", {}, `復習 ${due}${m.unit}・未学習 ${fresh}${m.unit}`)),
-      h("button", { class: "primary", onclick: () => go(mode) }, due ? "復習から始める" : "始める"));
+      h("button", { class: "primary", onclick: () => mode === "q" ? go("q") : startQuiz(mode, {}) }, due ? "復習から始める" : "始める"));
   };
   return [
     h("h1", {}, "TOEIC 学習ノート"),
     statTiles([["今日の回答", t.today, "問"], ["連続学習", t.streak, "日"], ["総回答数", t.total, "問"]]),
     card("q", "Part 5形式の短文穴埋め"),
     card("w", "英単語の意味を4択で確認"),
+    card("i", "英熟語の意味を4択で確認"),
     needsBackup() && h("section", { class: "panel start" },
       h("div", {}, h("h2", {}, "履歴のバックアップ"),
         h("p", { class: "sub" }, state.backupAt ? `前回のバックアップから${BACKUP_DAYS}日以上たちました。` : "まだバックアップがありません。ファイルに保存しておくと、履歴が消えても元に戻せます。")),
       h("button", { class: "secondary", onclick: backup }, "バックアップを保存"))];
 }
 
-/* ---------- 画面：苦手な単語 ---------- */
+/* ---------- 画面：苦手・メモ ---------- */
+let weakTab = "weak";
 function weakView() {
-  const list = weakWords();
+  const tabs = segment("一覧の切り替え", [["weak", "苦手"], ["note", "メモ"]], weakTab, v => { weakTab = v; });
+  const rows = list => h("ul", { class: "word-list" }, list.map(w => h("li", {},
+    h("p", {}, h("b", { lang: "en" }, w.word)), h("p", {}, w.meaning),
+    weakTab === "weak" && h("p", { class: "sub" }, misses(w) ? `${state.items[w.id].seen}回中${misses(w)}回まちがい` : "自分で登録"),
+    toolBar(w, { onChange: render }))));
+  const section = (mode, list) => list.length ? [
+    h("h2", {}, `${MODES[mode].title} ${list.length}${MODES[mode].unit}`),
+    weakTab === "weak" && h("button", { class: "primary", onclick: () => startQuiz(mode, { weak: true }) }, `苦手な${MODES[mode].title}だけ練習する`),
+    rows(list)] : [];
+  const pickList = mode => weakTab === "weak" ? weakWords(mode) : MODES[mode].list.filter(w => state.notes[w.id]);
+  const body = [...section("w", pickList("w")), ...section("i", pickList("i"))];
   return [
-    h("h1", {}, `苦手な単語 ${list.length}語`),
-    h("p", { class: "sub" }, "間違えた単語が自動で集まり、日をおいて正解を重ねると外れます。☆で自分で登録した単語は、★を押して解除するまで残ります。"),
-    list.length
-      ? h("button", { class: "primary", onclick: () => {
-          Object.assign(session.w, { weak: true, group: "", level: 0, current: null });
-          go("w");
-        } }, "苦手な単語だけ練習する")
-      : h("p", {}, "まだありません。単語モードで間違えると、ここに集まります。"),
-    h("ul", { class: "word-list" }, list.map(w => h("li", {},
-      h("div", {}, h("b", { lang: "en" }, w.word), h("br"), w.meaning, h("br"),
-        h("span", { class: "sub" }, misses(w) ? `${state.items[w.id].seen}回中${misses(w)}回まちがい` : "自分で登録")),
-      starButton(w))))];
+    h("h1", {}, "苦手・メモ"), tabs,
+    h("p", { class: "sub" }, weakTab === "weak"
+      ? "間違えた単語と熟語が自動で集まり、日をおいて正解を重ねると外れます。☆で自分で登録したものは、★を押して解除するまで残ります。"
+      : "メモをつけた単語と熟語の一覧です。メモの文字をすべて消すと、一覧から外れます。"),
+    ...(body.length ? body : [h("p", {}, weakTab === "weak" ? "まだありません。クイズで間違えると、ここに集まります。" : "まだありません。単語帳やクイズの「＋ メモ」から書けます。")])];
 }
 
 /* ---------- 画面：分析 ---------- */
@@ -1837,6 +2066,8 @@ function statsView() {
       barChart(cats)),
     h("h2", {}, "単語の品詞別正答率"),
     h("section", { class: "panel" }, barChart(groupStats("w"))),
+    h("h2", {}, "熟語の種類別正答率"),
+    h("section", { class: "panel" }, barChart(groupStats("i"))),
     h("h2", {}, "履歴のバックアップ"),
     h("section", { class: "panel" },
       h("p", {}, "学習履歴をファイルに保存します。履歴が消えたときや別の端末に移すときは、「復元する」でそのファイルを選びます。"),
@@ -1853,6 +2084,7 @@ function resetAll() {
   state = emptyState();
   session.q = newSession();
   session.w = newSession();
+  session.i = newSession();
   save();
   render();
 }
@@ -1860,7 +2092,8 @@ function resetAll() {
 /* ---------- 画面の切り替え ---------- */
 let tab = "home";
 function render() {
-  const view = tab === "home" ? homeView() : tab === "stats" ? statsView() : tab === "weak" ? weakView() : quizView(tab);
+  const view = tab === "home" ? homeView() : tab === "stats" ? statsView() : tab === "weak" ? weakView()
+    : vocabView[tab] === "book" ? bookView(tab) : quizView(tab);
   $("#view").replaceChildren(...view.flat().filter(Boolean));
   document.querySelectorAll("nav button").forEach(b => {
     if (b.dataset.tab === tab) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current");
@@ -1871,7 +2104,8 @@ document.querySelectorAll("nav button").forEach(b => b.addEventListener("click",
 
 // パソコンでは 1〜4 または A〜D キーで回答できる（次の問題へは Enter）
 document.addEventListener("keydown", e => {
-  if (!session[tab] || e.ctrlKey || e.metaKey || e.altKey || e.target.tagName === "SELECT") return;
+  if (!session[tab] || e.ctrlKey || e.metaKey || e.altKey || vocabView[tab] === "book"
+    || ["SELECT", "TEXTAREA", "INPUT"].includes(e.target.tagName)) return;
   const c = session[tab].current, k = e.key.toLowerCase();
   const i = k.length === 1 ? Math.max("1234".indexOf(k), "abcd".indexOf(k)) : -1;
   if (c && c.chosen === null && i >= 0 && c.choices[i]) answer(tab, c.choices[i]);
